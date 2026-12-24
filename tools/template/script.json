@@ -1,0 +1,7 @@
+[
+  {"id": "a1", "ch": 0, "tr": {"caption": "Üç artı dört kaç eder?"}, "de": {"caption": "Wie viel ist drei plus vier?"}},
+  {"id": "b1", "ch": 1, "tr": {"caption": "Önce 3'e, sonra 4 adım daha koşuyor.", "say": "Önce üçe, | sonra dört adım daha koşuyor."}, "de": {"caption": "Es läuft zuerst zur 3, dann noch 4 Schritte.", "say": "Es läuft zuerst zur drei, | dann noch vier Schritte."}},
+  {"id": "b2", "ch": 1, "quiz": 1, "tr": {"caption": "Nereye geldi?"}, "de": {"caption": "Wo ist es angekommen?"}},
+  {"id": "b3", "ch": 1, "tr": {"caption": "Doğru, 7'ye geldi!", "say": "Doğru, yediye geldi!"}, "de": {"caption": "Richtig, bei der 7!", "say": "Richtig, bei der sieben!"}},
+  {"id": "h1", "hint": 1, "tr": {"caption": "Bir daha bak: Üçten başlıyor ve dört adım gidiyor."}, "de": {"caption": "Schau noch mal: Es startet bei drei und geht vier Schritte."}}
+]
