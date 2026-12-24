@@ -1,0 +1,69 @@
+---
+name: new-lesson
+description: Make a new aha-lab lesson, or change an existing one - narration script, scenes, questions, practice tasks, audio and tests. Use for any request for a lesson, a topic explained, or an interactive lesson video.
+---
+
+# New lesson
+
+The engine is finished. You supply one good idea, a short script and small pure functions.
+Look at `lessons/mathe/klammern-aufloesen/` as the finished example. Read its `script.json` fully and `lesson.js` as far as you need.
+
+## 1. Find the idea, then stop for approval
+
+Write to the owner, in Turkish, and wait for a yes before building:
+- **The one picture** that carries the explanation. It must show *why*, not just the rule. Example: "minus means turn around", so two minus signs end up going right.
+- **What orange, blue and green mean** in this lesson. Orange and blue are the two things a child mixes up. Green is only for results.
+- **The script** as a list of beats, Turkish and German.
+- The typical mistake of this topic, and where the lesson deals with it.
+
+Check every number by calculating it. Use the words a German school uses (Vorzeichen, Rechenzeichen, ...) and show the German term once in the Turkish version.
+
+## 2. Script rules
+
+- 20 to 30 beats, about 3 minutes. One thought per beat, at most two short sentences, at most 130 characters.
+- Order: the task, the parts, the idea step by step, back to the task, calculate, check another way, invite to practise.
+- Say what the rule does **not** cover.
+- Two or three questions, always at the hardest places. The beat after a question gives the answer and the reason. Each question needs a hint beat (`"hint": n`).
+- A hint shows the picture again and asks. It never gives the answer.
+- `say`: numbers and signs as words. Put `|` before a clause that starts something on screen.
+
+## 3. Build
+
+```bash
+cp -r tools/template lessons/<subject>/<lesson>      # lower case, German, no umlauts
+```
+1. `script.json`, then `tools/setup.sh` (first time only) and `python3 tools/build_audio.py lessons/<subject>/<lesson>`.
+2. `lesson.js`: `texts`, one scene per beat, `quizzes`, `lab`, `practice`. Set `id` to `<subject>/<lesson>`.
+3. `thumb.svg`: the key picture, 320x180, same colours, no text elements.
+4. An entry in `lessons/catalog.js`.
+
+What a lesson can use:
+- `Aha`: `t` texts, `cue(id, i)` start of a spoken clause, `still`, `walk`, `clamp`, `ease`, `rnd`, `num` and `sign` (real minus sign).
+- Pose fields: top of `engine/stage.js`. For a topic without a number line use `dom: null, figure: false` and draw with `extra`.
+- Board classes: `engine/engine.css`, section "Board pieces". Wrap long expressions in `.fit`.
+
+## 4. Look of the pictures
+
+- One flat background. No scenery, gradients, shadows or decoration.
+- Fixed things are thin (2 px), moving things are thick (8 px).
+- Colour only where it carries meaning, the same meaning in the whole lesson.
+- A movement starts with the word that names it: use `cue`, not a guessed fraction.
+- Highlight by dimming the rest (`.dim`), not by boxes.
+
+## 5. Check
+
+1. Add `tests/test_<lesson>.py` that calculates the practice answers independently in Python, like `tests/test_klammern.py`.
+2. `python3 -m pytest tests -q` must pass.
+3. Take screenshots of 5 or 6 key beats at 360 and 760 px width and look at them. Tests do not see ugly.
+4. Open a PR. In it, say that you have not listened to the audio. The owner listens before merging.
+
+## Mistakes already made
+
+| Mistake | Rule |
+|---|---|
+| sherpa-onnx 2.x gave empty audio | Keep the version pinned in `tools/setup.sh` |
+| First sound of a sentence was cut and heard as an extra consonant | Trim softly, `build_audio.py` does it |
+| Cues found by looking for silence were wrong in German (hard t, k, p) | Mark clauses with `\|` |
+| The same question opened again after a right answer | Trigger when the end is *crossed*, see `was` in `player.js` |
+| Long expressions overlapped on phones | `.fit`, and test at 360 px |
+| "He" and "the pitch" stayed in the text after the figure changed | After a change of picture, reread every caption in both languages |
