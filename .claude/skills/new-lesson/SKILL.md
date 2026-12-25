@@ -67,3 +67,5 @@ What a lesson can use:
 | The same question opened again after a right answer | Trigger when the end is *crossed*, see `was` in `player.js` |
 | Long expressions overlapped on phones | `.fit`, and test at 360 px |
 | "He" and "the pitch" stayed in the text after the figure changed | After a change of picture, reread every caption in both languages |
+| `tools/setup.sh` found no sherpa-onnx wheel on Python 3.15 | Run setup and build in a venv with an older Python (3.9 worked) |
+| In an `extra` drawing, lines ran through labels and short arrows became blobs; the tests saw nothing | Give SVG labels an outline in the background colour, zoom in on small differences, and screenshot the try-out at both ends of every slider |

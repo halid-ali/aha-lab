@@ -75,6 +75,9 @@ def test_try_out(open_page, lesson, width):
     if not page.query_selector('[data-tab=lab]'):
         pytest.skip('no try-out tab')
     page.click('[data-tab=lab]')
+    for slider in page.query_selector_all('#labC input[type=range]'):
+        shown = page.inner_text(f'#labo-{slider.get_attribute("id")[4:]}')
+        assert shown == slider.input_value(), 'the start value lies outside the range of the slider'
     for button in page.query_selector_all('#labC button'):
         button.click()
         page.wait_for_timeout(60)
