@@ -30,7 +30,7 @@ const texts = {
   de: {title: 'Höhenunterschied', chapters: ['Aufgabe', 'Punkt und Pfeil', 'Der Gipfel', 'Das zweite Dorf', 'Kontrolle'],
     names: {v1: 'Dorf', hut: 'Hütte', top: 'Gipfel', v2: '2. Dorf'}, sea: '0 m (Meer)', zoom: 'vergrößert',
     f1: v => `Dorf: ${v}`, f2: v => `Hütte: ${v} über dem Dorf`, f3: v => `Gipfel: ${v} höher als die Hütte`, f4: v => `Wie hoch ist der Gipfel? ${v}`,
-    f5: v => `b) Gipfel: ${v} höher als das 2. Dorf`, f6: v => `Wie hoch ist das 2. Dorf? ${v}`,
+    f5: v => `b) Gipfel: ${v} höher als das 2.\u00a0Dorf`, f6: v => `Wie hoch ist das 2. Dorf? ${v}`,
     skizze: 'Skizze', height: 'Höhe', diff: 'Höhenunterschied', sea1: 'wie weit über dem Meer?', from1: 'wie weit vom Dorf nach oben?',
     where: 'wo?', much: 'wie viel höher?', higher: '„höher als“', from: 'Als was?', than: 'Als das 2. Dorf: Dorf → Gipfel',
     upper: 'Du suchst den oberen Ort', lower: 'Du suchst den unteren Ort', draw: 'Zeichnen', calc2: 'Rechnen',
@@ -77,8 +77,11 @@ function draw(S) {
       lo = q * S.zoom.lo; hi = max + q * (S.zoom.hi - max);
     }
     const Y = v => bottom - (v - lo) / (hi - lo) * (bottom - upper);
-    const px = {v1: at(.33), hut: at(.42), top: at(.55)};
+    const px = {v1: at(.33), hut: at(.445), top: at(.55)};
     if (h.v2 !== undefined) px.v2 = clamp(px.top + (at(.76) - px.top) * (h.top - h.v2) / h.top, at(.6), at(.72));
+    // Zoomed in, the slopes move apart, so the label of the middle arrow fits between them on a phone
+    px.v1 += (at(.27) - px.v1) * z;
+    if (px.v2) px.v2 += (at(.76) - px.v2) * z;
     const column = {L: at(.205), M: at(.51), R: at(.785)};
 
     let s = group(1 - z * 2, `<path d="M${at(.05)} ${bottom}H${at(.95)}" stroke="${C.ink}" stroke-width="2"/>` +
@@ -233,7 +236,7 @@ const scenes = {
   d6: {marks: () => [cue('d6', 0)], board: k => cards(card(k, '↑ +', t('upper')), card(k, `↓ ${M}`, t('lower'))),
     pose: p => sketch({h: H, places: {v1: given(), hut: HUT(), top: TOP(), v2: V2()}, arrows: [UP1(), UP2({o: .25}), DOWN()],
       rings: p > cue('d6', 0) ? ['hut', 'v2'] : []})},
-  d7: {board: () => big(`${c('c1', m(845))}${c('', '→')}${c('res', m(955))}${c('', ':')}${c('c2', '? m')}`, .75),
+  d7: {board: () => big(`${c('c1', '● 845 m')}${c('c2', '↑ ? m')}${c('res', '● 955 m')}`, .75),
     pose: p => sketch(zoomed(grow(p, .05, .35), [BETWEEN({k: grow(p, .45, .25), v: '? m', o: p > .45 ? 1 : 0})]))},
   d8: {marks: () => [cue('d8', 0), cue('d8', 1)],
     board: k => k ? sumLine(c('res', 955), M, c('c1', 845), k > 1 ? 110 : null) : big(c('c2', '? m')),
@@ -255,7 +258,7 @@ const scenes = {
         walk: z ? null : {a: 'top', b: 'v2', side: 'R', k: down}});
     }},
   e3: {marks: () => [cue('e3', 0), cue('e3', 1)],
-    board: k => say(`<b class="${k ? '' : 'dim'}">1. ${t('draw')}</b> &nbsp;→&nbsp; <b class="${k > 1 ? '' : 'dim'}">2. ${t('calc2')}</b>`, 26),
+    board: k => say(`<b class="${k ? '' : 'dim'}">1.&nbsp;${t('draw')}</b> &nbsp;→&nbsp; <b class="${k > 1 ? '' : 'dim'}">2.&nbsp;${t('calc2')}</b>`, 26),
     pose: p => sketch(zoomed(1 - grow(p, 0, .2), []))}
 };
 
