@@ -25,14 +25,14 @@ Check every number by calculating it. Use the words a German school uses (Vorzei
 - Say what the rule does **not** cover.
 - Two or three questions, always at the hardest places. The beat after a question gives the answer and the reason. Each question needs a hint beat (`"hint": n`).
 - A hint shows the picture again and asks. It never gives the answer.
-- `say`: numbers and signs as words. Put `|` before a clause that starts something on screen.
+- `say`: numbers and signs as words. Put `|` before a clause that starts something on screen, best where a speaker pauses anyway. Turkish is still spoken in one go. German is spoken clause by clause, so avoid clauses of one or two words there.
 
 ## 3. Build
 
 ```bash
 cp -r tools/template lessons/<subject>/<lesson>      # lower case, German, no umlauts
 ```
-1. `script.json`, then `tools/setup.sh` (first time only) and `python3 tools/build_audio.py lessons/<subject>/<lesson>`.
+1. `script.json`, then `tools/setup.sh` (first time only) and `python3 tools/build_audio.py lessons/<subject>/<lesson>`. Turkish needs `GOOGLE_TTS_API_KEY` in `.env`; never print the key. If it is missing, ask the owner.
 2. `lesson.js`: `texts`, one scene per beat, `quizzes`, `lab`, `practice`. Set `id` to `<subject>/<lesson>`.
 3. `thumb.svg`: the key picture, 320x180, same colours, no text elements.
 4. An entry in `lessons/catalog.js`.
@@ -65,6 +65,7 @@ What a lesson can use:
 | First sound of a sentence was cut and heard as an extra consonant | Trim softly, `build_audio.py` does it |
 | Cues found by looking for silence were wrong in German (hard t, k, p) | Mark clauses with `\|` |
 | The same question opened again after a right answer | Trigger when the end is *crossed*, see `was` in `player.js` |
+| Turkish sounded odd and "Zirve," was not understood: each clause was spoken on its own by a weak voice | Speak whole sentences (`tools/google_voice.py`) and find the cues afterwards (`tools/align.py`) |
 | Long expressions overlapped on phones | `.fit`, and test at 360 px |
 | "He" and "the pitch" stayed in the text after the figure changed | After a change of picture, reread every caption in both languages |
 | `tools/setup.sh` found no sherpa-onnx wheel on Python 3.15 | Run setup and build in a venv with an older Python (3.9 worked) |

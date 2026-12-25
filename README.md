@@ -26,9 +26,11 @@ python3 -m http.server                                        # open http://loca
 pip install -r tests/requirements.txt && playwright install chromium
 python3 -m pytest tests -q                                    # all tests
 tools/setup.sh                                                # once, for building narration
-python3 tools/build_audio.py lessons/mathe/klammern-aufloesen # after changing script.json
+python3 tools/build_audio.py lessons/mathe/klammern-aufloesen # after changing script.json; add "tr" or "de" for one language
 ```
+
+Turkish narration is spoken by Google Cloud Text-to-Speech and needs a key: copy `.env.example` to `.env`. German is spoken on your own computer.
 
 ## Credits
 
-Voices: [Thorsten](https://github.com/thorstenMueller/Thorsten-Voice) (German) and Fahrettin (Turkish), both CC0, spoken with Piper models through sherpa-onnx. Font: [Lexend](https://www.lexend.com), SIL Open Font License (`engine/fonts/LICENSE`).
+Voices: [Thorsten](https://github.com/thorstenMueller/Thorsten-Voice) (German, CC0), spoken with a Piper model through sherpa-onnx, and Google Cloud Text-to-Speech, Chirp 3 HD "Aoede" (Turkish). The CC0 voice Fahrettin only helps to find the timing of the Turkish narration. Font: [Lexend](https://www.lexend.com), SIL Open Font License (`engine/fonts/LICENSE`).

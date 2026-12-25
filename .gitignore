@@ -1,5 +1,7 @@
 # Local working memory: progress, mistakes, observations. Never published.
 .memory/
+# Keys. Copy .env.example to .env
+.env
 .DS_Store
 __pycache__/
 .pytest_cache/
