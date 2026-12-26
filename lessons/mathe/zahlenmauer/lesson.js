@@ -7,7 +7,7 @@
 const {t, cue, clamp, ease, rnd, M} = Aha;
 
 const texts = {
-  tr: {title: 'Sayı duvarı', chapters: ['Sayı duvarı', 'Nereden başlamalı?', 'Duvarı aç', 'Hesapla', 'Kontrol'],
+  tr: {title: 'Sayı duvarı', dot: '×', chapters: ['Sayı duvarı', 'Nereden başlamalı?', 'Duvarı aç', 'Hesapla', 'Kontrol'],
     wallName: 'Sayı duvarı<br>(Zahlenmauer)', three: 'Bilinen taşlar: üç tane', need: 'Gereken: üçgende <b>2</b> bilinen taş', have: 'Burada: her üçgende yalnızca <b>1</b>',
     parts: '1005 hangi parçalardan oluşuyor?', countQ: '1005’in içinde x kaç kere var?', edge: 'Kenar', mid: 'Orta', oneOrTwo: 'Bir x mi, iki x mi?',
     rows: n => `${n} sıra`, turn: 'Şimdi sıra sende!', left: 'Sol kenar', middle: 'Orta (x)', right: 'Sağ kenar',
@@ -64,7 +64,7 @@ const texts = {
       rise: 'Artış yukarı hangi yollardan çıkıyor?', four: 'Üç sıralı küçük bir duvar ara. Önce onun tepesini bul.',
       tall: 'Her alt taşın en üste kaç farklı yoldan çıktığını say.', fix3: 'Her alt taşın en üstte kaç kere sayıldığını yaz, sonra hesapla karşılaştır.'},
     pick: 'Duvara bak ve seç.', nan: 'Sadece sayıyı yaz, mesela 25.'},
-  de: {title: 'Zahlenmauer', chapters: ['Die Zahlenmauer', 'Wo anfangen?', 'Die Mauer öffnen', 'Rechnen', 'Kontrolle'],
+  de: {title: 'Zahlenmauer', dot: '·', chapters: ['Die Zahlenmauer', 'Wo anfangen?', 'Die Mauer öffnen', 'Rechnen', 'Kontrolle'],
     wallName: 'Zahlenmauer', three: 'Bekannt: nur drei Steine', need: 'Nötig im Dreieck: <b>2</b> Zahlen', have: 'Hier: überall nur <b>1</b>',
     parts: 'Aus welchen Teilen besteht die 1005?', countQ: 'Wie oft steckt x in der 1005?', edge: 'Rand', mid: 'Mitte', oneOrTwo: 'Ein x oder zwei x?',
     rows: n => `${n} Reihen`, turn: 'Jetzt bist du dran!', left: 'Linker Rand', middle: 'Mitte (x)', right: 'Rechter Rand',
@@ -303,7 +303,7 @@ const scenes = {
   c4: {marks: () => [cue('c4', 0) + .1], board: k => big(`<span>(${a1c(A)} + ${x2c('x')})</span>+<span>(${x2c('x')} + ${a1c(D)})</span>${k ? `=<span class="pop">${T}</span>` : ''}`, .7),
     pose: p => wall({v: V, gap: 24 - 20 * grow(p, .04, .15), label: NAMED(), c: colours, m: grow(p, .1, cue('c4', 0) - .12), m2: grow(p, cue('c4', 0), .3)})},
   c5: {board: () => say(t('countQ'), 22), pose: () => wall({v: V, m: 1, label: NAMED(), c: colours})},
-  c6: {marks: () => [cue('c6', 1)], board: k => big(`${c('c2', '2 ×')}${x2c('x')}`, 1.1) + (k ? say(`${t('mid')}: ${x2c('2×')}`, 20) : ''),
+  c6: {marks: () => [cue('c6', 1)], board: k => big(`${c('c2', `2 ${t('dot')}`)}${x2c('x')}`, 1.1) + (k ? say(`${t('mid')}: ${x2c('2×')}`, 20) : ''),
     pose: p => {
       const q = cue('c6', 0), back = grow(p, q, .2), m = 1 - back;
       return wall({v: V, m, gap: 4 + 20 * grow(p, q + .15, .12), label: NAMED(), c: colours, o: back > .9 ? dimmed(['x1', 'L', 'R']) : {},
@@ -365,9 +365,9 @@ const scenes = {
 const quizzes = {
   1: {options: [['1', 1], ['2', 2], ['3', 3]], answer: 2,
     hint: p => wall({v: V, m: 1, label: NAMED(), c: colours, ring: p > cue('h1', 0) ? ['L', 'R'] : []})},
-  2: {options: [['230', 230], ['230 + 175', 405], ['1005 : 2', 502.5]], answer: 405,
+  2: {options: [['230 + 175', 405], ['230', 230], ['1005 : 2', 502.5]], answer: 405,
     hint: p => wall({v: V, m: 1, label: NAMED(), c: colours, o: gone(), ring: p > cue('h2', 0) ? halves : []})},
-  3: {options: [['600', 600], ['300', 300], ['1200', 1200]], answer: 300,
+  3: {options: [['600', 600], ['1200', 1200], ['300', 300]], answer: 300,
     hint: p => wall(rest({ring: p > cue('h3', 0) ? ['x2'] : [], br: [{from: 'x1', to: 'x2', s: '600', c: 'res'}, {from: 'x2', to: 'x2', s: '?', c: 'c2', below: true, o: grow(p, cue('h3', 0), .1)}], o: gone({a: 0, d: 0})}))}
 };
 
@@ -597,7 +597,7 @@ function steps(k) {
     line: before => minus(before || from, right[0])});
   // Divide by two or three, or leave it
   const then = (ans, {q = t('thenWhat'), wrong = t(k.rows === 3 ? 'wrongThen' : 'wrongThenWall'), pose = picture, from = ''} = {}) => {
-    const all = {half: ': 2', third: ': 3', double: '× 2', keep: t('asIs')}, keys = ans === 'third' ? ['third', 'half', 'keep'] : ['half', 'double', 'keep'];
+    const all = {half: ': 2', third: ': 3', double: `${t('dot')} 2`, keep: t('asIs')}, keys = ans === 'third' ? ['third', 'half', 'keep'] : ['half', 'double', 'keep'];
     list.push({q, options: mixed(k, keys, list.length).map(key => option(all[key], key)), answer: ans, wrong, pose,
       line: before => ans === 'keep' ? before : before ? `(${before}) ${all[ans]}` : `${from} ${all[ans]}`});
   };
@@ -608,9 +608,9 @@ function steps(k) {
   }
   if (k.level === 1 && k.form !== 'wrong') {
     const T = v['2,0'], [a, , d] = k.bottom;
-    const edges = () => off(T, [`${a} + ${d}`, a + d], [[`${a}`, a], [`2 × (${a} + ${d})`, 2 * (a + d)]]);
-    if (k.form === 'sum') off(T, [`${k.sum}`, k.sum], [[`2 × ${k.sum}`, 2 * k.sum], [`${k.sum} : 2`, k.sum / 2]]);
-    else if (k.form === 'equal') off(T, [`2 × ${a}`, 2 * a], [[`${a}`, a], [`4 × ${a}`, 4 * a]]);
+    const edges = () => off(T, [`${a} + ${d}`, a + d], [[`${a}`, a], [`2 ${t('dot')} (${a} + ${d})`, 2 * (a + d)]]);
+    if (k.form === 'sum') off(T, [`${k.sum}`, k.sum], [[`2 ${t('dot')} ${k.sum}`, 2 * k.sum], [`${k.sum} : 2`, k.sum / 2]]);
+    else if (k.form === 'equal') off(T, [`2 ${t('dot')} ${a}`, 2 * a], [[`${a}`, a], [`4 ${t('dot')} ${a}`, 4 * a]]);
     else {
       if (k.form !== 'row') count(k.stone, {a: 0, x: 1, d: 2}[k.stone]);
       edges();
@@ -626,8 +626,8 @@ function steps(k) {
     if (k.form === 'edge') {
       const x = v['0,1'], T = v['2,0'], e = v['0,0'] ?? v['0,2'];
       count('m', 1);
-      if (k.equal) { off(T, [`2 × ${x}`, 2 * x], [[`${x}`, x], [`4 × ${x}`, 4 * x]], {who: t('equalOff')}); then('half'); }
-      else { off(T, [`2 × ${x} + ${e}`, 2 * x + e], [[`2 × (${x} + ${e})`, 2 * (x + e)], [`2 × ${x}`, 2 * x]], {who: t('otherEdge'), one: true}); then('keep'); }
+      if (k.equal) { off(T, [`2 ${t('dot')} ${x}`, 2 * x], [[`${x}`, x], [`4 ${t('dot')} ${x}`, 4 * x]], {who: t('equalOff')}); then('half'); }
+      else { off(T, [`2 ${t('dot')} ${x} + ${e}`, 2 * x + e], [[`2 ${t('dot')} (${x} + ${e})`, 2 * (x + e)], [`2 ${t('dot')} ${x}`, 2 * x]], {who: t('otherEdge'), one: true}); then('keep'); }
     }
     if (k.form === 'grow') count('m', 1);
     if (k.form === 'rise') { count('m', 1); then('half', {q: t('riseWhat')(k.change), wrong: t('wrongRise'), from: k.change}); }
@@ -636,13 +636,13 @@ function steps(k) {
       list.push({q: t('smallTop'), options: mixed(k, [[`${T} ${M} ${other}`, 'minus'], [`${T} + ${other}`, 'plus'], [`${T} : 2`, 'half']], 0).map(o => option(o[0], o[1])), answer: 'minus', wrong: t('wrongSmall'),
         pose: p => taskPicture(k, null, {lit: p < .2 ? ['3,0'] : ['3,0', '2,0', '2,1']}), line: () => `${T} ${M} ${other}`});
       const inner = () => taskPicture(k, null, {lit: [`2,${i}`, `1,${i}`, `1,${i + 1}`, `0,${i}`, `0,${i + 1}`, `0,${i + 2}`]});
-      off(`${T} ${M} ${other}`, [`${a} + ${d}`, a + d], [[`${a}`, a], [`2 × (${a} + ${d})`, 2 * (a + d)]], {pose: inner, wrong: t('wrongSmall')});
+      off(`${T} ${M} ${other}`, [`${a} + ${d}`, a + d], [[`${a}`, a], [`2 ${t('dot')} (${a} + ${d})`, 2 * (a + d)]], {pose: inner, wrong: t('wrongSmall')});
       then('half', {pose: inner, wrong: t('wrongThenSmall')});
     }
     if (k.form === 'tall') {
       const at = +k.ask[2], mid = 3 - at, a = v['0,0'], b = v[`0,${mid}`], d = v['0,3'];
       count(k.stone, {x: at, b: mid, a: 0, d: 3}[k.stone]);
-      off(v['3,0'], [`${a} + 3 × ${b} + ${d}`, a + 3 * b + d], [[`${a} + ${b} + ${d}`, a + b + d], [`${a} + 2 × ${b} + ${d}`, a + 2 * b + d]],
+      off(v['3,0'], [`${a} + 3 ${t('dot')} ${b} + ${d}`, a + 3 * b + d], [[`${a} + ${b} + ${d}`, a + b + d], [`${a} + 2 ${t('dot')} ${b} + ${d}`, a + 2 * b + d]],
         {pose: p => taskPicture(k, null, {arrows: paths(k, mid, p)})});
       then('third');
     }
@@ -665,7 +665,7 @@ const practice = {
   steps,
   board(k, at, ok) {
     if (at) decided.add(k);
-    const list = steps(k), x = unknownX(k) === k.ask;
+    const list = steps(k), x = k.ask !== null && unknownX(k) === k.ask;   // "how much does it grow" asks for no stone
     const done = list.slice(0, at).reduce((line, s) => s.line ? s.line(line) : line, '');
     const result = ok ? c('res pop', k.change ? `+${answer(k)}` : answer(k)) : c('ghost', '?');
     return say(story(k), 16) + (k.claim === undefined ? '' : big(claimed(k), .5)) +

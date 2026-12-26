@@ -276,7 +276,7 @@ const scenes = {
 };
 
 const quizzes = {
-  1: {options: [['1236', 1236], ['2081', 2081], ['391', 391]], answer: 2081, hint: p => sketch({h: H,
+  1: {options: [['2081', 2081], ['1236', 1236], ['391', 391]], answer: 2081, hint: p => sketch({h: H,
     places: {v1: given(), hut: place('hut', p > cue('h1', 1) ? '? m' : '', p > cue('h1', 1) ? 'c1' : ''), top: place('top', '', '', {o: .3})},
     arrows: [UP1({k: grow(p, cue('h1', 0), .35), ring: p > cue('h1', 0)}), UP2({o: .2})], rings: p > cue('h1', 1) ? ['hut'] : []})},
   2: {options: [['+', 1], [M, -1]], answer: -1, hint: p => sketch({h: H,

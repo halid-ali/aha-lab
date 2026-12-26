@@ -59,6 +59,13 @@ def test_quizzes_stop_help_and_continue(open_page, lesson):
 
 
 @each
+def test_right_answer_is_not_always_the_same_button(open_page, lesson):
+    page = open_page(f'lessons/{lesson}/index.html')
+    places = [page.evaluate(f'{T}.quiz({quiz})') for *_, quiz in page.evaluate(f'{T}.beats()') if quiz]
+    assert len(places) < 2 or len(set(places)) > 1, places
+
+
+@each
 def test_end_is_remembered(open_page, lesson):
     page = open_page(f'lessons/{lesson}/index.html')
     ready(page)

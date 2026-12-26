@@ -239,7 +239,7 @@ def test_typical_mistakes_get_their_own_feedback(open_page, form, level, wrong, 
 
 
 # Beat before the answer is known -> what neither the picture nor the board may show yet
-HIDDEN = {'c5': ['2×', '2 ×'], 'd2': ['405', '230 + 175'], 'd4': ['300']}
+HIDDEN = {'c5': ['2×', '2 ×', '2 ·'], 'd2': ['405', '230 + 175'], 'd4': ['300']}
 
 
 @pytest.mark.parametrize('beat', list(HIDDEN))
@@ -273,7 +273,7 @@ def test_nothing_says_twice_before_the_question_is_answered(open_page, lang):
             page.evaluate(f'Aha.test.seek({start + length * part})')
             frames(page)
             text = page.evaluate(BOARD) + ' ' + page.evaluate(PITCH)
-            assert not re.search(r'2 ?×|iki kere|zweimal|doppelt', text, re.I), (beat, text)
+            assert not re.search(r'2 ?[×·]|iki kere|zweimal|doppelt', text, re.I), (beat, text)
             assert '300' not in numbers(text), (beat, text)
         if beat == 'c5':
             break
@@ -290,3 +290,24 @@ def test_try_out_at_both_ends_of_every_slider(open_page, end):
     assert str(a + 2 * x + d) in page.evaluate(PITCH) and str(a + 2 * x + d) in page.inner_text('#labMsg')
     fits = page.evaluate('() => { const b = document.getElementById("board"); return b.scrollWidth <= b.clientWidth && document.documentElement.scrollWidth <= innerWidth; }')
     assert fits
+
+
+@pytest.mark.parametrize('form', ['grow', 'rise'])
+def test_growth_is_not_called_x(open_page, form):
+    """These tasks ask how much a stone grows, not for the stone x."""
+    page = open_page(PATH)
+    page.click('[data-tab=practice]')
+    for _ in range(20):
+        if page.evaluate('Aha.test.task(2)')['form'] == form:
+            break
+    page.wait_for_timeout(60)
+    while (step := page.evaluate('Aha.test.step()')) >= 0:
+        page.click(f'[data-a="{step}"]')
+        page.mouse.move(2, 2)
+        page.wait_for_timeout(60)
+    answer = page.evaluate('Aha.test.answer()')
+    page.fill('#ans', str(answer))
+    page.click('#chk')
+    page.wait_for_timeout(100)
+    board = page.inner_text('#board')
+    assert f'+{answer}' in board and 'x' not in board, board
