@@ -11,7 +11,7 @@ const CATALOG = [
     ]},
     {title: {tr: 'Doğal sayılar', de: 'Natürliche Zahlen'}, lessons: [
       {path: 'mathe/zahlenmauer', minutes: 3, title: {tr: 'Sayı duvarı', de: 'Zahlenmauer'},
-        text: {tr: 'Yalnızca üç taş belliyken nereden başlanır? Duvar açılıyor ve x iki kere görünüyor.', de: 'Nur drei Steine sind bekannt: Wo fängt man an? Die Mauer öffnet sich und zeigt x zweimal.'}}
+        text: {tr: 'Yalnızca üç taş belliyken nereden başlanır? Duvar açılıyor ve ortadaki taş iki kere görünüyor.', de: 'Nur drei Steine sind bekannt: Wo fängt man an? Die Mauer öffnet sich und zeigt den mittleren Stein zweimal.'}}
     ]}
   ]}
 ];

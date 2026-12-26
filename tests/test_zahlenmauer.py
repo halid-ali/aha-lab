@@ -210,7 +210,7 @@ def test_shown_solution_is_really_wrong(open_page, lang, level, form):
     for _ in range(8):
         task = task_of(page, level, form)
         answer, _values = solve(task)
-        calc, claim = re.search(r'x = ([\d() +−:]+?) = (\d+)', page.evaluate(BOARD)).groups()
+        calc, claim = re.search(r'm = ([\d() +−:]+?) = (\d+)', page.evaluate(BOARD)).groups()
         assert Fraction(eval(calc.replace('−', '-').replace(':', '/'))) == int(claim) == task['claim'] != answer, (calc, claim, task)
         if level == 1:
             assert int(claim) == 2 * answer, 'this one forgot to halve'
@@ -222,7 +222,7 @@ def test_shown_solution_is_really_wrong(open_page, lang, level, form):
     ('mid', 1, lambda a, t: 2 * a, 'yarıya böl'),
     ('mid', 1, lambda a, t: t['known']['2,0'] - t['known']['0,0'], 'ikisi de'),
     ('grow', 2, lambda a, t: t['change'], 'iki kere'),
-    ('rise', 2, lambda a, t: t['change'], 'iki x'),
+    ('rise', 2, lambda a, t: t['change'], 'iki m'),
     ('tall', 2, lambda a, t: 3 * a, 'toplamı'),
 ])
 def test_typical_mistakes_get_their_own_feedback(open_page, form, level, wrong, word):
@@ -310,4 +310,28 @@ def test_growth_is_not_called_x(open_page, form):
     page.click('#chk')
     page.wait_for_timeout(100)
     board = page.inner_text('#board')
-    assert f'+{answer}' in board and 'x' not in board, board
+    assert f'+{answer}' in board and not re.search(r'\bm\b', board), board
+
+
+@pytest.mark.parametrize('lang', ['tr', 'de'])
+def test_the_unknown_stone_is_never_called_x(open_page, lang):
+    """The Turkish voice cannot speak x, so the whole lesson says m."""
+    page = open_page(PATH)
+    if lang == 'de':
+        page.click('#lang')
+    shown = '[...document.querySelectorAll("#board, #msg, #cap, #pitch")].map(e => e.textContent).join(" ")'
+    for beat, start, length, _ in page.evaluate('Aha.test.beats()'):
+        page.evaluate(f'Aha.test.seek({start + length * .96})')
+        page.wait_for_timeout(40)
+        assert not re.search(r'\bx\b', page.evaluate(shown)), beat
+    page.click('[data-tab=practice]')
+    for level in range(3):
+        for _ in range(12):
+            form = page.evaluate(f'Aha.test.task({level})')['form']
+            while True:
+                page.wait_for_timeout(40)
+                assert not re.search(r'\bx\b', page.evaluate(shown)), (level, form, page.evaluate(shown))
+                if (step := page.evaluate('Aha.test.step()')) < 0:
+                    break
+                page.mouse.move(2, 2)
+                page.click(f'[data-a="{step}"]')

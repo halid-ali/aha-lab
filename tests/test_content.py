@@ -45,6 +45,14 @@ def test_spoken_text(lesson):
 
 
 @pytest.mark.parametrize('lesson', LESSONS)
+def test_unknown_numbers_have_a_letter_that_both_languages_can_speak(lesson):
+    for x in script(lesson):
+        for lang in ('tr', 'de'):
+            text = x[lang]['caption'] + ' ' + x[lang].get('say', '')
+            assert not re.search(r'\b([xqw]|iks|ix)\b', text, re.I), f'{x["id"]} {lang}: the Turkish voice cannot speak this letter, use m'
+
+
+@pytest.mark.parametrize('lesson', LESSONS)
 def test_every_quiz_has_a_spoken_hint(lesson):
     s = script(lesson)
     assert sorted(x['quiz'] for x in s if 'quiz' in x) == sorted(x['hint'] for x in s if 'hint' in x)

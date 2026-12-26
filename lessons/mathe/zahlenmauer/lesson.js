@@ -9,8 +9,8 @@ const {t, cue, clamp, ease, rnd, M} = Aha;
 const texts = {
   tr: {title: 'Sayı duvarı', dot: '×', chapters: ['Sayı duvarı', 'Nereden başlamalı?', 'Duvarı aç', 'Hesapla', 'Kontrol'],
     wallName: 'Sayı duvarı<br>(Zahlenmauer)', three: 'Bilinen taşlar: üç tane', need: 'Gereken: üçgende <b>2</b> bilinen taş', have: 'Burada: her üçgende yalnızca <b>1</b>',
-    parts: '1005 hangi parçalardan oluşuyor?', countQ: '1005’in içinde x kaç kere var?', edge: 'Kenar', mid: 'Orta', oneOrTwo: 'Bir x mi, iki x mi?',
-    rows: n => `${n} sıra`, turn: 'Şimdi sıra sende!', left: 'Sol kenar', middle: 'Orta (x)', right: 'Sağ kenar',
+    parts: '1005 hangi parçalardan oluşuyor?', countQ: '1005’in içinde m kaç kere var?', edge: 'Kenar', mid: 'Orta', oneOrTwo: 'Bir m mi, iki m mi?',
+    rows: n => `${n} sıra`, turn: 'Şimdi sıra sende!', left: 'Sol kenar', middle: 'Orta (m)', right: 'Sağ kenar',
     labStart: T => `En üstteki taş ${T}. Alttan bir taşı 1 büyüt: en üstteki ne kadar değişiyor?`,
     labMove: (who, d, D, T) => `${who} ${d} → en üstteki taş ${D}. Şimdi ${T}.`,
     // practice
@@ -25,33 +25,33 @@ const texts = {
     qBlock: 'Soru işaretli kasada kaç blok var?', startBlock: 'Hesaba hangi üçgenden başlayabilirsin? Oradaki kasada kaç blok var?',
     growBlock: n => `Alt ortadaki kasaya ${n} blok daha koyarsan, en üstteki kasada kaç blok daha olur?`,
     q2: {
-      mid: (T, a, d) => `En üstte ${T}, alttaki kenarlarda ${a} ve ${d} var. Ortadaki taş x\u00a0kaçtır?`,
+      mid: (T, a, d) => `En üstte ${T}, alttaki kenarlarda ${a} ve ${d} var. Ortadaki taş m\u00a0kaçtır?`,
       row: (T, a, d) => `En üstte ${T}, alttaki kenarlarda ${a} ve ${d} var. Orta sıradaki soru işaretli taşa hangi sayı gelir?`,
-      equal: (T, a) => `Alttaki iki kenar taşı aynı: ikisi de ${a}. En üstte ${T} var. Ortadaki taş x\u00a0kaçtır?`,
-      story: (T, a, d) => `En üstteki kasada ${T} blok, alttaki sol kasada ${a}, sağ kasada ${d} blok var. Alt ortadaki kasada kaç blok (x) var?`,
-      wrong: (T, a, d) => `En üstte ${T}, alttaki kenarlarda ${a} ve ${d} var. Biri aşağıdaki gibi hesapladı ama bu yanlış. x gerçekte\u00a0kaçtır?`,
-      sum: (T, S) => `En üstte ${T} var. Alttaki iki kenar taşının toplamı ${S}. Ortadaki taş x\u00a0kaçtır?`},
+      equal: (T, a) => `Alttaki iki kenar taşı aynı: ikisi de ${a}. En üstte ${T} var. Ortadaki taş m\u00a0kaçtır?`,
+      story: (T, a, d) => `En üstteki kasada ${T} blok, alttaki sol kasada ${a}, sağ kasada ${d} blok var. Alt ortadaki kasada kaç blok (m) var?`,
+      wrong: (T, a, d) => `En üstte ${T}, alttaki kenarlarda ${a} ve ${d} var. Biri aşağıdaki gibi hesapladı ama bu yanlış. m gerçekte\u00a0kaçtır?`,
+      sum: (T, S) => `En üstte ${T} var. Alttaki iki kenar taşının toplamı ${S}. Ortadaki taş m\u00a0kaçtır?`},
     q3: {
       edge: x => `Alt ortadaki taş ${x}. Soru işaretli kenar taşına hangi sayı gelir?`,
       equalEdges: (x, T) => `Alt ortadaki taş ${x}, en üstte ${T} var. İki kenar taşı birbirine eşit. Bir kenar taşı kaçtır?`,
       grow: n => `Alt ortadaki taş ${n} büyürse, en üstteki taş ne kadar büyür?`,
       rise: n => `Kenar taşları aynı kalıyor ve en üstteki taş ${n} büyüyor. Alt ortadaki taş ne kadar büyür?`,
       four: 'Bu duvar dört sıralı. Soru işaretli taşa hangi sayı gelir?',
-      tall: 'Bu dört sıralı duvarda yalnızca en üstteki ve alttan üç taş belli. Soru işaretli taşa (x) hangi sayı gelir?',
-      wrong: 'Biri aşağıdaki gibi hesapladı ama bu yanlış. x gerçekte\u00a0kaçtır?'},
+      tall: 'Bu dört sıralı duvarda yalnızca en üstteki ve alttan üç taş belli. Soru işaretli taşa (m) hangi sayı gelir?',
+      wrong: 'Biri aşağıdaki gibi hesapladı ama bu yanlış. m gerçekte\u00a0kaçtır?'},
     howOften: who => `${who} en üstteki sayıda kaç kere var?`, howOftenSmall: who => `${who} küçük duvarın tepesinde kaç kere var?`,
-    stone: {x: 'x', m: 'Alt ortadaki taş', a: 'Soldaki kenar taşı', d: 'Sağdaki kenar taşı', b: 'x’in yanındaki orta taş'},
-    whatOff: (T, x) => `Yalnızca ${x} kalsın diye ${T} sayısından ne çıkarmalıyız?`, xs: 'x’ler', otherEdge: 'öteki kenar taşı', equalOff: 'iki kenar taşı',
+    stone: {x: 'm', m: 'Alt ortadaki taş', a: 'Soldaki kenar taşı', d: 'Sağdaki kenar taşı', b: 'm’nin yanındaki orta taş'},
+    whatOff: (T, x) => `Yalnızca ${x} kalsın diye ${T} sayısından ne çıkarmalıyız?`, xs: 'm’ler', otherEdge: 'öteki kenar taşı', equalOff: 'iki kenar taşı',
     thenWhat: 'Kalan sayıyla ne yapmalıyız?', riseWhat: n => `Artan ${n} sayısıyla ne yapmalıyız?`, asIs: 'olduğu gibi bırak',
-    addWhat: 'Soru işaretli taşı bulmak için x’e ne yaparsın?', smallTop: 'Üç sıralı küçük duvarın tepesi için hangi işlem?',
+    addWhat: 'Soru işaretli taşı bulmak için m’ye ne yaparsın?', smallTop: 'Üç sıralı küçük duvarın tepesi için hangi işlem?',
     where: 'Hata nerede?', errEdge: 'Bir kenar çıkarılmamış', errOnce: 'Bir orta taş tek kere sayılmış', errHalf: 'Sonda bölme unutulmuş',
     startQ: 'Hangi üçgenle başlayabilirsin?', tri: ['Üstteki', 'Soldaki', 'Sağdaki'],
     wrongStart: 'Her üçgende bilinen taşları say: başlamak için iki tanesi gerekir.', wrongCount: 'Duvara bak: bu taş yukarı doğru kaç yoldan gidiyor?',
-    wrongOff: 'Şeride bak: hangi parçalar x değil?', wrongOffWall: 'Duvara bak: her alt taş en üste kaç yoldan çıkıyor?', wrongThenWall: 'Duvara bak: x en üste kaç yoldan çıkıyor?', wrongThenSmall: 'Küçük duvara bak: tepesinde kaç tane x var?', wrongThen: 'Şeride bak: kalan kısımda kaç tane eşit parça var?', wrongRise: 'Artan sayı, ortadaki taşın yukarıda kaç kere sayıldığına bağlı.',
+    wrongOff: 'Şeride bak: hangi parçalar m değil?', wrongOffWall: 'Duvara bak: her alt taş en üste kaç yoldan çıkıyor?', wrongThenWall: 'Duvara bak: m en üste kaç yoldan çıkıyor?', wrongThenSmall: 'Küçük duvara bak: tepesinde kaç tane m var?', wrongThen: 'Şeride bak: kalan kısımda kaç tane eşit parça var?', wrongRise: 'Artan sayı, ortadaki taşın yukarıda kaç kere sayıldığına bağlı.',
     wrongAdd: 'Soru işaretli taşın hemen altındaki iki taşa bak.', wrongSmall: 'Üstteki üçgene bak: hangi taşı zaten biliyorsun?', wrongErr: 'Her parçayı tek tek say ve hesapla karşılaştır.',
-    half: 'Bu iki x’in toplamı. Bir x için yarıya böl.', oneEdge: 'İki kenar taşının ikisi de çıkmalı.', topHalf: 'En üstteki sayıyı yarıya bölmek olmaz: kenar taşları da içinde.',
-    notDone: 'Bu x. Sorulan, orta sıradaki taş.', twice: 'Ortadaki taş yukarıda iki kere sayılır.', halfRise: 'Büyüme iki x’e paylaşılır.', onceB: 'Alt ortadaki taşlar tek kere değil, üç kere sayılır.',
-    third: 'Bu, x’lerin toplamı. Bir tane x için kaç tane olduğuna bak.', firstTop: 'Önce küçük duvarın tepesini bulman gerekiyor.', plusMinus: 'Artı mı, eksi mi? Üçgene bir daha bak.',
+    half: 'Bu iki m’nin toplamı. Bir m için yarıya böl.', oneEdge: 'İki kenar taşının ikisi de çıkmalı.', topHalf: 'En üstteki sayıyı yarıya bölmek olmaz: kenar taşları da içinde.',
+    notDone: 'Bu m. Sorulan, orta sıradaki taş.', twice: 'Ortadaki taş yukarıda iki kere sayılır.', halfRise: 'Büyüme iki m’ye paylaşılır.', onceB: 'Alt ortadaki taşlar tek kere değil, üç kere sayılır.',
+    third: 'Bu, m’lerin toplamı. Bir tane m için kaç tane olduğuna bak.', firstTop: 'Önce küçük duvarın tepesini bulman gerekiyor.', plusMinus: 'Artı mı, eksi mi? Üçgene bir daha bak.',
     oldValue: 'Bu, duvarda yazan yanlış sayı.', sumLabel: S => `birlikte ${S}`, plusQ: '+ ?',
     hints: {
       top: 'Aşağıdan yukarı çık: yan yana iki taşı topla.', edge: 'İki taşı bilinen üçgeni bul. Alttaki taş eksikse üsttekinden yanındakini çıkar.',
@@ -59,15 +59,15 @@ const texts = {
       fix: 'Her üçgeni ayrı ayrı kontrol et. Yanlış taş, tutmayan üçgenlerde ortak olandır.', start: 'Üçgende üstteki taş, alttaki ikisinin toplamıdır.',
       mid: 'Duvarı aç: üstteki sayı hangi parçalardan oluşuyor? Ortadaki taş kaç kere geçiyor?', row: 'Önce alt ortadaki taşı bul. Sonra soru işaretli taşın altındaki iki taşı topla.',
       equal: 'Duvarı aç. Kenar parçaları aynı uzunlukta, orta parçalar da.', story: 'Kasaları aç: en üstteki blokların hangi parçalardan geldiğini düşün.',
-      wrong: 'Kenarları çıkardıktan sonra elinde kaç tane x kalıyor?', sum: 'Kenarları ayrı ayrı bilmen gerekmiyor. Üstteki sayının içinde neler var?',
+      wrong: 'Kenarları çıkardıktan sonra elinde kaç tane m kalıyor?', sum: 'Kenarları ayrı ayrı bilmen gerekmiyor. Üstteki sayının içinde neler var?',
       edge3: 'Üstteki sayı: iki kenar taşı ve ortadaki taş, o da iki kere.', grow: 'Ortadaki taş büyüyünce yukarıda hangi taşlar büyür?',
       rise: 'Artış yukarı hangi yollardan çıkıyor?', four: 'Üç sıralı küçük bir duvar ara. Önce onun tepesini bul.',
       tall: 'Her alt taşın en üste kaç farklı yoldan çıktığını say.', fix3: 'Her alt taşın en üstte kaç kere sayıldığını yaz, sonra hesapla karşılaştır.'},
     pick: 'Duvara bak ve seç.', nan: 'Sadece sayıyı yaz, mesela 25.'},
   de: {title: 'Zahlenmauer', dot: '·', chapters: ['Die Zahlenmauer', 'Wo anfangen?', 'Die Mauer öffnen', 'Rechnen', 'Kontrolle'],
     wallName: 'Zahlenmauer', three: 'Bekannt: nur drei Steine', need: 'Nötig im Dreieck: <b>2</b> Zahlen', have: 'Hier: überall nur <b>1</b>',
-    parts: 'Aus welchen Teilen besteht die 1005?', countQ: 'Wie oft steckt x in der 1005?', edge: 'Rand', mid: 'Mitte', oneOrTwo: 'Ein x oder zwei x?',
-    rows: n => `${n} Reihen`, turn: 'Jetzt bist du dran!', left: 'Linker Rand', middle: 'Mitte (x)', right: 'Rechter Rand',
+    parts: 'Aus welchen Teilen besteht die 1005?', countQ: 'Wie oft steckt m in der 1005?', edge: 'Rand', mid: 'Mitte', oneOrTwo: 'Ein m oder zwei m?',
+    rows: n => `${n} Reihen`, turn: 'Jetzt bist du dran!', left: 'Linker Rand', middle: 'Mitte (m)', right: 'Rechter Rand',
     labStart: T => `Oben steht ${T}. Mach einen Stein um 1 größer: Was passiert oben?`,
     labMove: (who, d, D, T) => `${who} ${d} → oben ${D}. Jetzt ${T}.`,
     blockWorld: 'In einer Blockwelt baust du eine Mauer aus Kisten: In jeder Kiste sind so viele Blöcke wie in den beiden Kisten darunter zusammen.',
@@ -81,33 +81,33 @@ const texts = {
     qBlock: 'Wie viele Blöcke sind in der Kiste mit dem Fragezeichen?', startBlock: 'In welchem Dreieck kannst du anfangen? Wie viele Blöcke sind dort in der leeren Kiste?',
     growBlock: n => `Du legst ${n} Blöcke mehr in die mittlere Kiste unten. Wie viele Blöcke mehr sind dann in der obersten Kiste?`,
     q2: {
-      mid: (T, a, d) => `Oben steht ${T}, unten am Rand ${a} und ${d}. Wie groß ist\u00a0x in der Mitte?`,
+      mid: (T, a, d) => `Oben steht ${T}, unten am Rand ${a} und ${d}. Wie groß ist\u00a0m in der Mitte?`,
       row: (T, a, d) => `Oben steht ${T}, unten am Rand ${a} und ${d}. Welche Zahl gehört in den Stein mit dem Fragezeichen?`,
-      equal: (T, a) => `Die beiden Randsteine unten sind gleich: beide ${a}. Oben steht ${T}. Wie groß ist\u00a0x?`,
-      story: (T, a, d) => `In der obersten Kiste sind ${T} Blöcke, unten links ${a} und rechts ${d}. Wie viele Blöcke (x) sind in der Kiste unten in der Mitte?`,
-      wrong: (T, a, d) => `Oben steht ${T}, unten am Rand ${a} und ${d}. Jemand hat wie unten gerechnet, aber das ist falsch. Wie groß ist\u00a0x wirklich?`,
-      sum: (T, S) => `Oben steht ${T}. Die beiden Randsteine unten sind zusammen ${S}. Wie groß ist\u00a0x?`},
+      equal: (T, a) => `Die beiden Randsteine unten sind gleich: beide ${a}. Oben steht ${T}. Wie groß ist\u00a0m?`,
+      story: (T, a, d) => `In der obersten Kiste sind ${T} Blöcke, unten links ${a} und rechts ${d}. Wie viele Blöcke (m) sind in der Kiste unten in der Mitte?`,
+      wrong: (T, a, d) => `Oben steht ${T}, unten am Rand ${a} und ${d}. Jemand hat wie unten gerechnet, aber das ist falsch. Wie groß ist\u00a0m wirklich?`,
+      sum: (T, S) => `Oben steht ${T}. Die beiden Randsteine unten sind zusammen ${S}. Wie groß ist\u00a0m?`},
     q3: {
       edge: x => `Unten in der Mitte steht ${x}. Welche Zahl gehört in den Randstein mit dem Fragezeichen?`,
       equalEdges: (x, T) => `Unten in der Mitte steht ${x}, oben ${T}. Die beiden Randsteine sind gleich. Wie groß ist ein Randstein?`,
       grow: n => `Der Stein unten in der Mitte wird um ${n} größer. Um wie viel wird der oberste Stein größer?`,
       rise: n => `Die Randsteine bleiben, der oberste Stein wird um ${n} größer. Um wie viel wird der Stein unten in der Mitte größer?`,
       four: 'Diese Mauer hat vier Reihen. Welche Zahl gehört in den Stein mit dem Fragezeichen?',
-      tall: 'In dieser Mauer mit vier Reihen kennst du nur den obersten Stein und drei unten. Wie groß ist\u00a0x?',
-      wrong: 'Jemand hat wie unten gerechnet, aber das ist falsch. Wie groß ist\u00a0x wirklich?'},
+      tall: 'In dieser Mauer mit vier Reihen kennst du nur den obersten Stein und drei unten. Wie groß ist\u00a0m?',
+      wrong: 'Jemand hat wie unten gerechnet, aber das ist falsch. Wie groß ist\u00a0m wirklich?'},
     howOften: who => `Wie oft steckt ${who} im obersten Stein?`, howOftenSmall: who => `Wie oft steckt ${who} in der Spitze der kleinen Mauer?`,
-    stone: {x: 'x', m: 'der Stein unten in der Mitte', a: 'der linke Randstein', d: 'der rechte Randstein', b: 'der Mittelstein neben x'},
-    whatOff: (T, x, one) => `Was ziehen wir von ${T} ab, damit nur ${x} übrig ${one ? 'bleibt' : 'bleiben'}?`, xs: 'die x', otherEdge: 'der andere Randstein', equalOff: 'beide Randsteine',
+    stone: {x: 'm', m: 'der Stein unten in der Mitte', a: 'der linke Randstein', d: 'der rechte Randstein', b: 'der Mittelstein neben m'},
+    whatOff: (T, x, one) => `Was ziehen wir von ${T} ab, damit nur ${x} übrig ${one ? 'bleibt' : 'bleiben'}?`, xs: 'die m', otherEdge: 'der andere Randstein', equalOff: 'beide Randsteine',
     thenWhat: 'Was machen wir mit dem Rest?', riseWhat: n => `Oben kommen ${n} dazu. Was machen wir mit dieser Zahl?`, asIs: 'so lassen',
-    addWhat: 'Wie kommst du von x zum Stein mit dem Fragezeichen?', smallTop: 'Wie findest du die Spitze der kleinen Mauer mit drei Reihen?',
+    addWhat: 'Wie kommst du von m zum Stein mit dem Fragezeichen?', smallTop: 'Wie findest du die Spitze der kleinen Mauer mit drei Reihen?',
     where: 'Wo steckt der Fehler?', errEdge: 'Ein Rand fehlt', errOnce: 'Ein Mittelstein nur einmal', errHalf: 'Teilen vergessen',
     startQ: 'In welchem Dreieck kannst du anfangen?', tri: ['oben', 'links', 'rechts'],
     wrongStart: 'Zähl in jedem Dreieck die bekannten Steine: Zum Anfangen brauchst du zwei.', wrongCount: 'Schau auf die Mauer: Auf wie vielen Wegen geht dieser Stein nach oben?',
-    wrongOff: 'Schau auf den Streifen: Welche Teile sind nicht x?', wrongOffWall: 'Schau auf die Mauer: Auf wie vielen Wegen kommt jeder untere Stein nach oben?', wrongThenWall: 'Schau auf die Mauer: Auf wie vielen Wegen kommt x nach oben?', wrongThenSmall: 'Schau auf die kleine Mauer: Wie viele x stecken in ihrer Spitze?', wrongThen: 'Schau auf den Streifen: Wie viele gleiche Teile bleiben übrig?', wrongRise: 'Es kommt darauf an, wie oft der Mittelstein oben zählt.',
+    wrongOff: 'Schau auf den Streifen: Welche Teile sind nicht m?', wrongOffWall: 'Schau auf die Mauer: Auf wie vielen Wegen kommt jeder untere Stein nach oben?', wrongThenWall: 'Schau auf die Mauer: Auf wie vielen Wegen kommt m nach oben?', wrongThenSmall: 'Schau auf die kleine Mauer: Wie viele m stecken in ihrer Spitze?', wrongThen: 'Schau auf den Streifen: Wie viele gleiche Teile bleiben übrig?', wrongRise: 'Es kommt darauf an, wie oft der Mittelstein oben zählt.',
     wrongAdd: 'Schau auf die beiden Steine direkt unter dem Fragezeichen.', wrongSmall: 'Schau auf das oberste Dreieck: Welchen Stein kennst du schon?', wrongErr: 'Zähl jedes Teil einzeln und vergleiche mit der Rechnung.',
-    half: 'Das sind zwei x zusammen. Für ein x musst du halbieren.', oneEdge: 'Du musst beide Randsteine abziehen.', topHalf: 'Den obersten Stein darfst du nicht halbieren: Die Ränder stecken auch darin.',
-    notDone: 'Das ist x. Gesucht ist der Stein in der mittleren Reihe.', twice: 'Der Stein in der Mitte zählt oben zweimal.', halfRise: 'Der Zuwachs verteilt sich auf zwei x.', onceB: 'Die Steine unten in der Mitte zählen nicht einmal, sondern dreimal.',
-    third: 'Das sind die x zusammen. Schau, wie viele es sind.', firstTop: 'Zuerst brauchst du die Spitze der kleinen Mauer.', plusMinus: 'Plus oder minus? Schau dir das Dreieck noch mal an.',
+    half: 'Das sind zwei m zusammen. Für ein m musst du halbieren.', oneEdge: 'Du musst beide Randsteine abziehen.', topHalf: 'Den obersten Stein darfst du nicht halbieren: Die Ränder stecken auch darin.',
+    notDone: 'Das ist m. Gesucht ist der Stein in der mittleren Reihe.', twice: 'Der Stein in der Mitte zählt oben zweimal.', halfRise: 'Der Zuwachs verteilt sich auf zwei m.', onceB: 'Die Steine unten in der Mitte zählen nicht einmal, sondern dreimal.',
+    third: 'Das sind die m zusammen. Schau, wie viele es sind.', firstTop: 'Zuerst brauchst du die Spitze der kleinen Mauer.', plusMinus: 'Plus oder minus? Schau dir das Dreieck noch mal an.',
     oldValue: 'Das ist die falsche Zahl, die schon dasteht.', sumLabel: S => `zusammen ${S}`, plusQ: '+ ?',
     hints: {
       top: 'Geh von unten nach oben: Zwei Nachbarn zusammen ergeben den Stein darüber.', edge: 'Such das Dreieck mit zwei bekannten Steinen. Fehlt unten einer, rechne oben minus Nachbar.',
@@ -115,7 +115,7 @@ const texts = {
       fix: 'Prüf jedes Dreieck einzeln. Der falsche Stein steckt in den Dreiecken, die nicht passen.', start: 'Im Dreieck ist der obere Stein die Summe der beiden unteren.',
       mid: 'Öffne die Mauer: Aus welchen Teilen besteht der oberste Stein? Wie oft kommt die Mitte vor?', row: 'Finde zuerst den Stein unten in der Mitte. Dann addiere die beiden Steine unter dem Fragezeichen.',
       equal: 'Öffne die Mauer. Die Randteile sind gleich lang, die Mittelteile auch.', story: 'Öffne die Kisten: Woher kommen die Blöcke ganz oben?',
-      wrong: 'Wie viele x bleiben übrig, wenn die Ränder weg sind?', sum: 'Die Ränder einzeln brauchst du nicht. Was steckt alles im obersten Stein?',
+      wrong: 'Wie viele m bleiben übrig, wenn die Ränder weg sind?', sum: 'Die Ränder einzeln brauchst du nicht. Was steckt alles im obersten Stein?',
       edge3: 'Oben stecken beide Ränder und der Mittelstein, und der sogar zweimal.', grow: 'Welche Steine wachsen mit, wenn der Mittelstein wächst?',
       rise: 'Auf welchen Wegen kommt der Zuwachs nach oben?', four: 'Such eine kleine Mauer mit drei Reihen. Finde zuerst ihre Spitze.',
       tall: 'Zähl für jeden Stein unten, auf wie vielen Wegen er nach oben kommt.', fix3: 'Schreib auf, wie oft jeder Stein unten oben zählt, und vergleiche mit der Rechnung.'},
@@ -224,10 +224,12 @@ function grid(G) {
 // ---------- The lesson's numbers ----------
 const A = 230, X = 300, D = 175, T = A + 2 * X + D, V = [A, X, D];
 const c = (cls, s) => `<span class="${cls}">${s}</span>`;
-const sumL = () => [[A, 'c1'], [' + ', ''], ['x', 'c2']], sumR = () => [['x', 'c2'], [' + ', ''], [D, 'c1']];
+// The letter of the unknown stone. Not x: the Turkish voice spells "iks" out letter by letter
+const U = 'm';
+const sumL = () => [[A, 'c1'], [' + ', ''], [U, 'c2']], sumR = () => [[U, 'c2'], [' + ', ''], [D, 'c1']];
 const colours = {a: 'c1', x1: 'c2', d: 'c1'};
 const Q = (more = {}) => ({T: `${T}`, a: `${A}`, d: `${D}`, ...more});
-const NAMED = (more = {}) => Q({x1: 'x', L: sumL(), R: sumR(), ...more});
+const NAMED = (more = {}) => Q({x1: U, L: sumL(), R: sumR(), ...more});
 const SOLVED = {a: 'c1', x1: 'res', d: 'c1', L: 'res', R: 'res'};
 // The easy wall of the first beats
 const EASY = {T: '938', L: '383', R: '555', a: '145', x1: '238', d: '317'};
@@ -242,10 +244,10 @@ const say = (html, size) => `<div class="say"${size ? ` style="font-size:${size}
 const card = (lit, head, small) => `<div class="${lit ? 'lit now' : ''}"><b>${head}</b><small style="font-size:15px">${small}</small></div>`;
 const cards = (...x) => `<div class="cards" style="--n:2">${x.join('')}</div>`;
 const a1c = v => c('c1', v), x2c = v => c('c2', v);
-const equation = (n = 2) => big(`${a1c(A)}+${x2c('x')}+${x2c('x')}+${a1c(D)}${n > 1 ? `=<span>${T}</span>` : ''}`, .8);
+const equation = (n = 2) => big(`${a1c(A)}+${x2c(U)}+${x2c(U)}+${a1c(D)}${n > 1 ? `=<span>${T}</span>` : ''}`, .8);
 const gone = (more = {}) => ({L: 0, R: 0, ...more});
 // The strip with the two edge parts taken away
-const rest = (more = {}) => ({v: V, m: 1, drop: 1, c: colours, label: Q({x1: 'x'}), o: gone({a: .55, d: .55}), br: [{from: 'x1', to: 'x2', s: '600', c: 'res'}], ...more});
+const rest = (more = {}) => ({v: V, m: 1, drop: 1, c: colours, label: Q({x1: U}), o: gone({a: .55, d: .55}), br: [{from: 'x1', to: 'x2', s: '600', c: 'res'}], ...more});
 const halves = ['x1', 'x2'];
 
 // ---------- Scenes, one per beat ----------
@@ -283,27 +285,27 @@ const scenes = {
       return wall({v: V, label: Q({L: '?', R: '?', x1: '?'}), c: {a: 'c1', d: 'c1'}, o: p > q ? dimmed(['T'], 1 - .6 * grow(p, q, .2)) : {}, ring: p > q ? ['T'] : []});
     }},
 
-  c1: {marks: () => [cue('c1', 0)], board: k => big(k ? x2c('x') : c('ghost', '?'), 1.1),
+  c1: {marks: () => [cue('c1', 0)], board: k => big(k ? x2c(U) : c('ghost', '?'), 1.1),
     pose: p => {
       const named = p > cue('c1', 0);
-      return wall({v: V, label: Q({x1: named ? 'x' : '?'}), c: {a: 'c1', d: 'c1', x1: 'c2'}, o: dimmed(['T', 'a', 'x1', 'd'], .55), ring: named ? ['x1'] : []});
+      return wall({v: V, label: Q({x1: named ? U : '?'}), c: {a: 'c1', d: 'c1', x1: 'c2'}, o: dimmed(['T', 'a', 'x1', 'd'], .55), ring: named ? ['x1'] : []});
     }},
-  c2: {marks: () => [cue('c2', 0)], board: k => big(k ? `${a1c(A)}+${x2c('x')}` : c('ghost', '?'), .9),
+  c2: {marks: () => [cue('c2', 0)], board: k => big(k ? `${a1c(A)}+${x2c(U)}` : c('ghost', '?'), .9),
     pose: p => {
       const q = cue('c2', 0);
-      return wall({v: V, gap: 4 + 20 * grow(p, 0, .15), label: Q({x1: 'x', L: p > q + .2 ? sumL() : ''}), c: colours, o: dimmed(['L', 'a', 'x1']),
+      return wall({v: V, gap: 4 + 20 * grow(p, 0, .15), label: Q({x1: U, L: p > q + .2 ? sumL() : ''}), c: colours, o: dimmed(['L', 'a', 'x1']),
         arrows: [['a', 'L', 'c1', grow(p, q, .2)], ['x1', 'L', 'c2', grow(p, q, .2)]]});
     }},
-  c3: {marks: () => [cue('c3', 0)], board: k => big(k ? `${x2c('x')}+${a1c(D)}` : c('ghost', '?'), .9),
+  c3: {marks: () => [cue('c3', 0)], board: k => big(k ? `${x2c(U)}+${a1c(D)}` : c('ghost', '?'), .9),
     pose: p => {
       const q = cue('c3', 0);
       return wall({v: V, gap: 24, label: NAMED({R: p > q + .2 ? sumR() : ''}), c: colours, o: dimmed(['R', 'x1', 'd']),
         arrows: [['x1', 'R', 'c2', grow(p, q, .2)], ['d', 'R', 'c1', grow(p, q, .2)]]});
     }},
-  c4: {marks: () => [cue('c4', 0) + .1], board: k => big(`<span>(${a1c(A)} + ${x2c('x')})</span>+<span>(${x2c('x')} + ${a1c(D)})</span>${k ? `=<span class="pop">${T}</span>` : ''}`, .7),
+  c4: {marks: () => [cue('c4', 0) + .1], board: k => big(`<span>(${a1c(A)} + ${x2c(U)})</span>+<span>(${x2c(U)} + ${a1c(D)})</span>${k ? `=<span class="pop">${T}</span>` : ''}`, .7),
     pose: p => wall({v: V, gap: 24 - 20 * grow(p, .04, .15), label: NAMED(), c: colours, m: grow(p, .1, cue('c4', 0) - .12), m2: grow(p, cue('c4', 0), .3)})},
   c5: {board: () => say(t('countQ'), 22), pose: () => wall({v: V, m: 1, label: NAMED(), c: colours})},
-  c6: {marks: () => [cue('c6', 1)], board: k => big(`${c('c2', `2 ${t('dot')}`)}${x2c('x')}`, 1.1) + (k ? say(`${t('mid')}: ${x2c('2×')}`, 20) : ''),
+  c6: {marks: () => [cue('c6', 1)], board: k => big(`${c('c2', `2 ${t('dot')}`)}${x2c(U)}`, 1.1) + (k ? say(`${t('mid')}: ${x2c('2×')}`, 20) : ''),
     pose: p => {
       const q = cue('c6', 0), back = grow(p, q, .2), m = 1 - back;
       return wall({v: V, m, gap: 4 + 20 * grow(p, q + .15, .12), label: NAMED(), c: colours, o: back > .9 ? dimmed(['x1', 'L', 'R']) : {},
@@ -319,24 +321,24 @@ const scenes = {
       const k = grow(p, .03, .22);
       return wall({v: V, m: k, gap: 24 - 20 * grow(p, 0, .1), label: NAMED(), c: colours, o: {L: 1 - clamp(2 * k), R: 1 - clamp(2 * k)}});
     }},
-  d2: {board: () => big(`<span>${T}</span>${c('', M)}${c('ghost', '?')}=${x2c('x')}+${x2c('x')}`, .8),
+  d2: {board: () => big(`<span>${T}</span>${c('', M)}${c('ghost', '?')}=${x2c(U)}+${x2c(U)}`, .8),
     pose: () => wall({v: V, m: 1, label: NAMED(), c: colours, o: gone()})},
   d3: {marks: () => [cue('d3', 1), cue('d3', 3)],
     board: k => (k ? big(`${a1c(A)}+${a1c(D)}=${c('res', A + D)}`, .75) : big(`${a1c(A)}+${a1c(D)}`, .75)) + (k > 1 ? big(`<span>${T}</span>${c('', M)}${c('res', A + D)}=${c('res pop', 2 * X)}`, .75) : ''),
     pose: p => wall({v: V, m: 1, drop: grow(p, cue('d3', 0), .18), label: NAMED(), c: colours, o: gone(p > cue('d3', 3) ? {a: .55, d: .55} : {}),
       after: [`= ${A + D}`, grow(p, cue('d3', 1), .08)], br: [{from: 'x1', to: 'x2', s: `${2 * X}`, c: 'res', o: grow(p, cue('d3', 3), .1)}]})},
-  d4: {board: () => big(`${x2c('x')}+${x2c('x')}=${c('res', 2 * X)}`, .9), pose: () => wall(rest())},
+  d4: {board: () => big(`${x2c(U)}+${x2c(U)}=${c('res', 2 * X)}`, .9), pose: () => wall(rest())},
   d5: {marks: () => [cue('d5', 0), cue('d5', 1)],
-    board: k => big(k ? `${c('res', 600)}=${x2c('x')}+${x2c('x')}` : `${c('res', 600)}:<span>2</span>`, .9) + (k > 1 ? big(`${c('res', 600)}:<span>2</span>=${c('res pop', X)}`, .9) : ''),
+    board: k => big(k ? `${c('res', 600)}=${x2c(U)}+${x2c(U)}` : `${c('res', 600)}:<span>2</span>`, .9) + (k > 1 ? big(`${c('res', 600)}:<span>2</span>=${c('res pop', X)}`, .9) : ''),
     pose: p => {
       const found = p > cue('d5', 1);
-      return wall(rest({label: Q({x1: found ? `${X}` : 'x'}), c: {...colours, x1: found ? 'res' : 'c2'}, ring: p > cue('d5', 0) && !found ? halves : []}));
+      return wall(rest({label: Q({x1: found ? `${X}` : U}), c: {...colours, x1: found ? 'res' : 'c2'}, ring: p > cue('d5', 0) && !found ? halves : []}));
     }},
   d6: {marks: () => [cue('d6', 1), cue('d6', 2)],
-    board: k => k < 2 ? say(k ? t('oneOrTwo') : '&nbsp;', 24) + big(`${x2c('x')}=${c('ghost', '?')}`, .8)
-      : say(t('oneOrTwo'), 22) + cards(card(true, `${x2c('x')} = ${c('res', X)}`, ''), card(false, `${x2c('x')} + ${x2c('x')} = ${c('res', 2 * X)}`, '')),
+    board: k => k < 2 ? say(k ? t('oneOrTwo') : '&nbsp;', 24) + big(`${x2c(U)}=${c('ghost', '?')}`, .8)
+      : say(t('oneOrTwo'), 22) + cards(card(true, `${x2c(U)} = ${c('res', X)}`, ''), card(false, `${x2c(U)} + ${x2c(U)} = ${c('res', 2 * X)}`, '')),
     pose: p => wall(rest({label: Q({x1: `${X}`}), c: {...colours, x1: 'res'}, o: gone({a: 0, d: 0}),
-      br: [{from: 'x1', to: 'x2', s: `x + x = ${2 * X}`, c: 'res'}, {from: 'x1', to: 'x1', s: `x = ${X}`, c: 'res', below: true, o: grow(p, cue('d6', 2), .1)}]}))},
+      br: [{from: 'x1', to: 'x2', s: `${U} + ${U} = ${2 * X}`, c: 'res'}, {from: 'x1', to: 'x1', s: `${U} = ${X}`, c: 'res', below: true, o: grow(p, cue('d6', 2), .1)}]}))},
 
   e1: {marks: () => [cue('e1', 0), cue('e1', 1)],
     board: k => k ? big(`${a1c(A)}+${c('res', X)}=${c('res pop', A + X)}`, .8) + (k > 1 ? big(`${c('res', X)}+${a1c(D)}=${c('res pop', X + D)}`, .8) : '') : say('&nbsp;'),
@@ -510,8 +512,8 @@ const truth = k => values(k.bottom);
 // The shown wrong solution, written out
 function claimed(k) {
   const v = k.known;
-  if (k.form === 'wrong') return `x = ${v['2,0']} ${M} ${v['0,0']} ${M} ${v['0,2']} = ${k.claim}`;
-  return k.kind === 'edge' ? `x = (${v['2,0']} ${M} ${v['0,0']}) : 2 = ${k.claim}` : `x = (${v['3,0']} ${M} ${v['0,0']} ${M} ${v['0,1']} ${M} ${v['0,3']}) : 3 = ${k.claim}`;
+  if (k.form === 'wrong') return `${U} = ${v['2,0']} ${M} ${v['0,0']} ${M} ${v['0,2']} = ${k.claim}`;
+  return k.kind === 'edge' ? `${U} = (${v['2,0']} ${M} ${v['0,0']}) : 2 = ${k.claim}` : `${U} = (${v['3,0']} ${M} ${v['0,0']} ${M} ${v['0,1']} ${M} ${v['0,3']}) : 3 = ${k.claim}`;
 }
 function story(k) {
   const v = k.known, T = v['2,0'], a = v['0,0'], d = v['0,2'];
@@ -535,7 +537,7 @@ function taskPicture(k, sec = null, look = {}) {
   const all = truth(k), solved = sec !== null, x = unknownX(k);
   const cell = (r, i) => {
     const key = `${r},${i}`, shown = key in k.known;
-    let label = shown ? `${k.known[key]}` : key === x ? 'x' : '', c = r ? '' : bottomColour(k, i);
+    let label = shown ? `${k.known[key]}` : key === x ? U : '', c = r ? '' : bottomColour(k, i);
     if (key === k.ask && !shown && key !== x && !(k.form === 'start' && !decided.has(k))) label = '?';
     // After the right answer the other stones fill up, row by row
     if (solved && (!shown || key === k.bad) && (key === k.ask || !k.change && sec / 1.6 > (r + 1) / (k.rows + 1))) { label = `${all[key]}`; c = 'res'; }
@@ -553,7 +555,7 @@ function taskPicture(k, sec = null, look = {}) {
 // The task's wall opened into the strip, for the help picture of the three-row forms
 function taskStrip(k, p) {
   const seen = (key, other) => key in k.known ? `${k.known[key]}` : other, fade = 1 - grow(p, .45, .2);
-  const a = seen('0,0', '?'), x = seen('0,1', 'x'), d = seen('0,2', '?');
+  const a = seen('0,0', '?'), x = seen('0,1', U), d = seen('0,2', '?');
   return wall({v: k.bottom, m: grow(p, .05, .35), c: colours,
     label: {T: `${truth(k)['2,0']}`, a, d, x1: x, L: [[a, 'c1'], [' + ', ''], [x, 'c2']], R: [[x, 'c2'], [' + ', ''], [d, 'c1']]}, o: {L: fade, R: fade}});
 }
@@ -618,7 +620,7 @@ function steps(k) {
     then('half');
     if (k.form === 'row') {
       const left = k.ask === '1,0', near = left ? a : d, far = left ? d : a;
-      list.push({q: t('addWhat'), options: mixed(k, [[`x + ${near}`, 'near'], [`x + ${far}`, 'far'], [`${T} ${M} x`, 'top']], 5).map(o => option(o[0], o[1])), answer: 'near', wrong: t('wrongAdd'),
+      list.push({q: t('addWhat'), options: mixed(k, [[`${U} + ${near}`, 'near'], [`${U} + ${far}`, 'far'], [`${T} ${M} ${U}`, 'top']], 5).map(o => option(o[0], o[1])), answer: 'near', wrong: t('wrongAdd'),
         pose: p => taskPicture(k, null, {lit: p < .3 ? [k.ask] : [k.ask, '0,1', left ? '0,0' : '0,2']})});
     }
   }
@@ -670,7 +672,7 @@ const practice = {
     const result = ok ? c('res pop', k.change ? `+${answer(k)}` : answer(k)) : c('ghost', '?');
     return say(story(k), 16) + (k.claim === undefined ? '' : big(claimed(k), .5)) +
       (at < list.length ? say(`<b>${list[at].q}</b>`, 17) : '') + (done ? say(done, 17) : '') +
-      (at >= list.length && (x || ok) ? big(x ? `${x2c('x')}<span>=</span>${result}` : result, .65) : '');
+      (at >= list.length && (x || ok) ? big(x ? `${x2c(U)}<span>=</span>${result}` : result, .65) : '');
   },
   answer,
   feedback(k, v) {
