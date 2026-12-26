@@ -34,6 +34,7 @@ cp -r tools/template lessons/<subject>/<lesson>      # lower case, German, no um
 ```
 1. `script.json`, then `tools/setup.sh` (first time only) and `python3 tools/build_audio.py lessons/<subject>/<lesson>`. It needs `GOOGLE_TTS_API_KEY` in `.env`; never print the key. If it is missing, ask the owner.
 2. `lesson.js`: `texts`, one scene per beat, `quizzes`, `lab`, `practice`. Set `id` to `<subject>/<lesson>`.
+   Practice needs at least four question forms per level, not only new numbers: otherwise a child learns the order of the signs by heart. Give every task a `form`, and let each form come once before one is repeated (`deal` in `lessons/mathe/hoehenunterschied/lesson.js`). Good forms: ask backwards, say it with the opposite word, add a number that is not needed, show a wrong solution, leave out the start value, change the setting.
 3. `thumb.svg`: the key picture, 320x180, same colours, no text elements.
 4. An entry in `lessons/catalog.js`.
 

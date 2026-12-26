@@ -4,6 +4,7 @@ from conftest import LESSONS
 
 each = pytest.mark.parametrize('lesson', LESSONS)
 T = 'Aha.test'
+PLAIN = ['mathe/klammern-aufloesen']   # practice without question forms, only the numbers and signs change
 FITS = '''() => { const b = document.getElementById('board'), d = document.documentElement;
   return [d.scrollWidth <= d.clientWidth, b.scrollWidth <= b.clientWidth, b.scrollHeight <= b.clientHeight + 1]; }'''
 
@@ -104,6 +105,17 @@ def test_practice_can_be_solved(open_page, lesson, level):
         assert page.is_hidden('#ansF'), 'the right answer was not accepted'
         page.wait_for_timeout(40)
         assert page.evaluate(FITS) == [True, True, True]
+
+
+@each
+def test_practice_has_different_question_forms(open_page, lesson):
+    if lesson in PLAIN:
+        pytest.skip('plain calculations, not word problems')
+    page = open_page(f'lessons/{lesson}/index.html')
+    page.click('[data-tab=practice]')
+    for level in range(3):
+        forms = {page.evaluate(f'{T}.task({level})').get('form') for _ in range(60)}
+        assert None not in forms and len(forms) >= 4, f'level {level + 1}: {forms}'
 
 
 def test_portal_lists_and_opens_lessons(open_page):
