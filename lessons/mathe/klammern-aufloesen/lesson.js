@@ -135,6 +135,7 @@ const practice = {
     return grid(ts, {done: end ? ts.length : cur, cur, ask: cur, fade: end, pop: at ? o[at - 1] : -1}) + (end ? ok ? sumBox(sum(ts)) : '<div class="sum">= ?</div>' : '');
   },
   answer: sum,
+  text: ts => ts.map(x => (x.op === null ? '' : sign(x.op) + ' ') + (x.br ? `(${sign(x.sg)}${x.n})` : x.n)).join(' '),
   feedback: (ts, v) => v === -sum(ts) && v ? t('flip') : null,
   hint: ts => { const l = s => ts.filter(x => eff(x) === s).map(x => x.n).join(' + '); return t('tip')(l(1) || '0', l(-1)); },
   pose(ts, sec) {   // sec: seconds since the right answer, or null

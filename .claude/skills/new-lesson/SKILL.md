@@ -38,6 +38,7 @@ cp -r tools/template lessons/<subject>/<lesson>      # lower case, German, no um
 2. `lesson.js`: `texts`, one scene per beat, `quizzes`, `lab`, `practice`. Set `id` to `<subject>/<lesson>`.
    Practice needs at least four question forms per level, not only new numbers: otherwise a child learns the order of the signs by heart. Give every task a `form`, and let each form come once before one is repeated (`deal` in `lessons/mathe/hoehenunterschied/lesson.js`). Good forms: ask backwards, say it with the opposite word, add a number that is not needed, show a wrong solution, leave out the start value, change the setting.
    Write `make(level, again)` and use `again || deal(level)`: the player asks for a form again when a child guessed or needed the solution. The `wrong` text of a step stays on screen for some seconds while the buttons rest, so it must explain, not only say "wrong".
+   A task must be plain data (numbers, texts, lists; no functions, all random choices stored in it): the parent page saves it as JSON and opens the same task again. The first line of the board is saved as the question; if that is not enough, add `text: task => ...` to `practice`. Give each step a question `q` if the board shows one.
 3. `thumb.svg`: the key picture, 320x180, same colours, no text elements.
 4. An entry in `lessons/catalog.js`.
 

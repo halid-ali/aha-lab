@@ -6,11 +6,11 @@ const Aha = (() => {
     tr: {lesson:'Ders', lab:'Dene', practice:'Alıştırma', start:'Dersi başlat', play:'Oynat', pause:'Duraklat', again:'Baştan', snd:'Ses açık', mut:'Ses kapalı', home:'Bütün dersler',
       run:'Tekrar göster', ansL:'Sonuç:', check:'Kontrol et', hint:'İpucu', levels:['Kolay','Orta','Zor'], fresh:'Yeni soru', ownL:'Kendi sorun:', open:'Aç', other:'Deutsch',
       calc:'Şimdi hesapla.', bad:'Henüz değil, bir daha dene.', nan:'Buraya bir cevap yaz.', good:n => `Doğru! ${n > 1 ? `Üst üste ${n}. doğru cevap.` : 'Çok iyi.'}`, back:'Geri', next:'İleri', time:'Zaman',
-      shown:'Yeşil olan doğru.', again:'Buna benzer bir soru az önce zor gelmişti. Bu kez sen çöz!', goodHelp:more => `Doğru! ${more ? 'Benzer bir soru birazdan yine gelecek.' : 'Sıradakini yardımsız dene.'}`},
+      shown:'Yeşil olan doğru.', again:'Buna benzer bir soru az önce zor gelmişti. Bu kez sen çöz!', together:'Bu soruyu birlikte çözün. Bu deneme kaydedilmez.', before:'Önceki cevaplar', goodHelp:more => `Doğru! ${more ? 'Benzer bir soru birazdan yine gelecek.' : 'Sıradakini yardımsız dene.'}`},
     de: {lesson:'Lernen', lab:'Probieren', practice:'Üben', start:'Los geht’s', play:'Abspielen', pause:'Pause', again:'Von vorn', snd:'Ton an', mut:'Ton aus', home:'Alle Lektionen',
       run:'Noch mal zeigen', ansL:'Ergebnis:', check:'Prüfen', hint:'Tipp', levels:['Leicht','Mittel','Schwer'], fresh:'Neue Aufgabe', ownL:'Eigene Aufgabe:', open:'Los', other:'Türkçe',
       calc:'Jetzt rechne.', bad:'Noch nicht, versuch es noch mal.', nan:'Schreib hier eine Antwort.', good:n => `Richtig! ${n > 1 ? `Schon ${n} richtige hintereinander.` : 'Sehr gut.'}`, back:'Zurück', next:'Weiter', time:'Zeit',
-      shown:'Grün ist richtig.', again:'So eine Aufgabe war eben schwer. Diesmal schaffst du sie!', goodHelp:more => `Richtig! ${more ? 'Bald kommt noch eine ähnliche Aufgabe.' : 'Versuch die nächste ohne Hilfe.'}`}
+      shown:'Grün ist richtig.', again:'So eine Aufgabe war eben schwer. Diesmal schaffst du sie!', together:'Löst diese Aufgabe zusammen. Dieser Versuch wird nicht gespeichert.', before:'Frühere Antworten', goodHelp:more => `Richtig! ${more ? 'Bald kommt noch eine ähnliche Aufgabe.' : 'Versuch die nächste ohne Hilfe.'}`}
   };
   const M = '−', $ = i => document.getElementById(i);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -73,16 +73,19 @@ const Aha = (() => {
     } else au.pause();
     ui();
   }
-  function openQuiz(b) { quiz = b; playing = false; au.pause(); time = at0(b) + len(b) - .05; boardKey = ''; ui(); }
+  let quizLog = null;
+  function openQuiz(b) { quizLog = AhaLog.open({kind: 'quiz', beat: b.id, lang, q: b[lang][0]}); quiz = b; playing = false; au.pause(); time = at0(b) + len(b) - .05; boardKey = ''; ui(); }
   function answer(i, btn) {
-    const q = cfg.quizzes[quiz.quiz];
-    if (q.options[i][1] === q.answer) { const n = LES.indexOf(quiz) + 1; playing = true; seek(at0(LES[n])); ui(); return; }
+    const q = cfg.quizzes[quiz.quiz], right = q.options[i][1] === q.answer;
+    AhaLog.event(quizLog, 'pick', {v: btn.textContent, ok: right, done: right});
+    if (right) { const n = LES.indexOf(quiz) + 1; playing = true; seek(at0(LES[n])); ui(); return; }
     shake(btn);
     const h = HINT.find(b => b.hint === quiz.quiz);
     seg = {b: h, t: at0(h)}; $('cap').textContent = h[lang][0];
     if (auOK) { au.currentTime = seg.t; au.playbackRate = speed; go(); }
   }
   function lessonFrame(dt, now) {
+    if (quiz) AhaLog.tick(quizLog);
     if (seg) { // spoken hint, outside the lesson timeline
       if (auOK && !au.paused) seg.t = Math.max(seg.t, au.currentTime); else seg.t += dt * speed;
       const p = (seg.t - at0(seg.b)) / len(seg.b);
@@ -95,7 +98,7 @@ const Aha = (() => {
       const cur = LES[lastBeat], end = cur ? at0(cur) + len(cur) - .06 : 0;
       // Fires only when the end is crossed, otherwise the same question opens again after a right answer
       if (cur && cur.quiz && was < end && time >= end && time < end + .8) openQuiz(cur);
-      else if (time >= total() - .05) { time = total() - .05; store.set('aha:done:' + cfg.id, '1'); setPlay(false); }
+      else if (time >= total() - .05) { time = total() - .05; store.set('aha:done:' + cfg.id, '1'); AhaLog.finished(); setPlay(false); }
       was = time;
     }
     const i = beatAt(time), b = LES[i], s = cfg.scenes[b.id], p = clamp((time - at0(b)) / len(b));
@@ -142,12 +145,13 @@ const Aha = (() => {
   let lv = 0, streak = 0, pr = null;
   const again = [[], [], []];   // per level: forms that come back
   const missed = () => pr.shown || pr.misses > 1;
-  function newTask(task) {
+  function newTask(task, own) {
+    AhaLog.save();
     if (pr && missed() && pr.task.form && !again[pr.lv].some(x => x.form === pr.task.form)) again[pr.lv].push({form: pr.task.form, wait: LATER});
     let back = null;
     if (!task) { again[lv].forEach(x => x.wait--); if (again[lv][0]?.wait < 0) back = again[lv].shift().form; }
     pr = {task: task || cfg.practice.make(lv, back), lv, at: 0, ok: false, helped: false, wrong: null, wp: 0, rp: 0, msg: back ? t('again') : '',
-      rest: 0, misses: 0, stepMisses: 0, typed: 0, last: null, reveal: false, shown: false};
+      rest: 0, misses: 0, stepMisses: 0, typed: 0, last: null, reveal: false, shown: false, own: !!own, back: !!back, log: undefined};
     $('ans').value = ''; pracUi();
   }
   const steps = () => cfg.practice.steps ? cfg.practice.steps(pr.task) : [];
@@ -167,26 +171,35 @@ const Aha = (() => {
     $('chk').setAttribute('aria-disabled', pr.rest > 0);
   }
   function pracStep(i, btn) {
-    if (pr.rest > 0) return;
-    const s = steps()[pr.at];
-    if (s.options[i][1] === s.answer) { pr.wrong = null; pr.stepMisses = 0; pr.at++; return pracUi(''); }
+    const s = steps()[pr.at], right = s.options[i][1] === s.answer, v = btn.textContent, q = s.q;
+    if (pr.rest > 0) return AhaLog.event(pr.log, 'early', {v, q});
+    AhaLog.event(pr.log, 'pick', {v, q, ok: right});
+    if (right) { pr.wrong = null; pr.stepMisses = 0; pr.at++; return pracUi(''); }
     pr.wrong = s; pr.wp = 0; pr.helped = true; pr.misses++;
-    if (++pr.stepMisses > 1) pr.reveal = pr.shown = true;
+    if (++pr.stepMisses > 1) { pr.reveal = pr.shown = true; AhaLog.event(pr.log, 'shown', {q}); }
     pr.rest = pr.reveal ? REST_SHOWN : REST;
     $('msg').textContent = pr.msg = (pr.reveal ? t('shown') + ' ' : '') + s.wrong; shake(btn); restUi();
   }
   const norm = s => ('' + s).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.').replace(/^\+/, '').toLowerCase();
   function pracCheck(e) {
     e.preventDefault();
-    if (pr.rest > 0) return;
-    const v = norm($('ans').value), a = cfg.practice.answer(pr.task), numeric = typeof a === 'number';
+    const v = norm($('ans').value);
+    if (pr.rest > 0) return AhaLog.event(pr.log, 'early', {v});
+    const a = cfg.practice.answer(pr.task), numeric = typeof a === 'number';
     if (!v || numeric && !/^-?\d+(\.\d+)?$/.test(v)) return pracUi(t('nan'));
-    if (numeric ? +v === a : v === norm(a)) { pr.ok = true; streak = pr.helped ? 0 : streak + 1; return pracUi(praise()); }
+    const right = numeric ? +v === a : v === norm(a);
+    AhaLog.event(pr.log, 'type', {v, ok: right, done: right});
+    if (right) { pr.ok = true; streak = pr.helped ? 0 : streak + 1; return pracUi(praise()); }
     pr.helped = true;
     if (v !== pr.last) { pr.last = v; pr.misses++; pr.typed++; }   // pressing twice is one mistake
     const why = (cfg.practice.feedback && cfg.practice.feedback(pr.task, numeric ? +v : v)) || t('bad');
     if (pr.typed > 1) pr.rest = REST;
     pracUi(pr.typed > 1 ? why + ' ' + cfg.practice.hint(pr.task) : why);
+  }
+  // The question in words, for the parent page: practice.text of the lesson, otherwise the first line of the board
+  function taskText() {
+    const d = document.createElement('div'); d.innerHTML = cfg.practice.text ? cfg.practice.text(pr.task) : $('board').firstElementChild.innerHTML;
+    return d.textContent.replace(/\s+/g, ' ').trim();
   }
   function pracFrame(dt, now) {
     if (pr.rest > 0 && (pr.rest -= dt) <= 0) {
@@ -194,6 +207,8 @@ const Aha = (() => {
     }
     const st = steps();
     setBoard('P' + lang + pr.at + pr.ok, () => cfg.practice.board(pr.task, pr.at, pr.ok) + (solved() ? '' : askRow(st[pr.at].options, 'a')));
+    if (pr.log === undefined) pr.log = AhaLog.open({kind: 'task', task: pr.task, level: pr.lv, form: pr.task.form, own: pr.own, back: pr.back, lang, q: taskText()});
+    AhaLog.tick(pr.log);
     if (pr.rest > 0) restUi();   // the board may be new, for example after a change of language
     if (pr.wrong) { pr.wp = Math.min(1, pr.wp + dt / REST); return AhaStage.draw(pr.wrong.pose(pr.wp), now); }
     if (pr.ok) pr.rp += dt;
@@ -212,7 +227,7 @@ const Aha = (() => {
     <section class="panel" id="p-practice" hidden><p id="msg" aria-live="polite"></p>
       <form class="row" id="ansF" hidden><label for="ans" id="ansL"></label><input class="fld" id="ans" autocomplete="off"><button class="btn main" id="chk"></button><button class="btn" type="button" id="hint"></button></form>
       <div class="row"><span class="lv" id="lv"><button></button><button></button><button></button></span><button class="btn" id="new"></button></div>
-      <form class="row" id="ownF"${cfg.practice && cfg.practice.parse ? '' : ' hidden'}><label for="own" id="ownL"></label><input class="fld" id="own" autocomplete="off"><button class="btn" id="ownB"></button></form></section>`;
+      <form class="row" id="ownF"${cfg.practice && cfg.practice.parse ? '' : ' hidden'}><label for="own" id="ownL"></label><input class="fld" id="own" autocomplete="off"><button class="btn" id="ownB"></button></form><details id="old" hidden><summary></summary><div></div></details></section>`;
   function ui() {
     const k = playing ? 'pause' : time >= total() - .1 ? 'again' : 'play';
     $('play').innerHTML = ico(playing ? 'pause' : 'play') + t(k);
@@ -241,6 +256,7 @@ const Aha = (() => {
     for (const [id, k] of [['prev','back'],['next','next'],['bar','time']]) $(id).setAttribute('aria-label', t(k));
     for (const [id, k] of [['run','run'],['ansL','ansL'],['chk','check'],['hint','hint'],['new','fresh'],['ownL','ownL'],['ownB','open']]) $(id).textContent = t(k);
     document.querySelectorAll('#lv button').forEach((b, j) => { b.textContent = t('levels')[j]; });
+    $('old').querySelector('summary').textContent = t('before');
     $('chips').innerHTML = t('chapters').map(c => `<button>${c}</button>`).join('');
     loadAudio(); if (cfg.lab) labBuild(); if (cfg.practice) pracUi(pr.ok ? praise() : ''); boardKey = ''; ui();
   }
@@ -261,18 +277,27 @@ const Aha = (() => {
     $('lang').onclick = () => setLang(lang === 'tr' ? 'de' : 'tr');
     $('run').onclick = () => { labP = 0; boardKey = ''; };
     $('ansF').onsubmit = pracCheck;
-    $('hint').onclick = () => { pr.helped = true; pracUi(cfg.practice.hint(pr.task)); };
+    $('hint').onclick = () => { pr.helped = true; AhaLog.event(pr.log, 'hint'); pracUi(cfg.practice.hint(pr.task)); };
     $('new').onclick = () => newTask();
     [...$('lv').children].forEach((b, i) => { b.onclick = () => { lv = i; newTask(); }; });
-    $('ownF').onsubmit = e => { e.preventDefault(); const x = cfg.practice.parse($('own').value); if (x) newTask(x); else $('msg').textContent = t('ownBad'); };
+    $('ownF').onsubmit = e => { e.preventDefault(); const x = cfg.practice.parse($('own').value); if (x) newTask(x, true); else $('msg').textContent = t('ownBad'); };
     document.addEventListener('keydown', e => { if (e.code === 'Space' && tab === 'lesson' && !/INPUT|BUTTON|^A$/.test(document.activeElement.tagName)) { e.preventDefault(); setPlay(!playing); } });
+  }
+  // One click on the parent page opens the very same question again: #replay=<session>.<number of the item>
+  function replay() {
+    const m = /^#replay=(\w+)\.(\d+)$/.exec(location.hash), from = m && AhaLog.load(m[1]), old = from && from.lesson === cfg.id && from.items[m[2]];
+    if (!old) return;
+    AhaLog.mute();
+    if (old.kind === 'quiz') { const b = LES.find(x => x.id === old.beat); if (b) seek(at0(b)); return; }
+    lv = old.level; newTask(old.task); setTab('practice'); pracUi(t('together'));
+    $('old').hidden = false; $('old').querySelector('div').innerHTML = AhaLog.tries(old, lang);
   }
   function start(c) {
     cfg = c; LES = cfg.beats.filter(b => !b.hint); HINT = cfg.beats.filter(b => b.hint);
     $('app').innerHTML = PAGE(); AhaStage.mount($('pitch')); wire();
     if (cfg.lab) lab = {...cfg.lab.state};
     if (cfg.practice) { $('own').placeholder = cfg.practice.placeholder || ''; newTask(); }
-    setLang(lang); setTab('lesson');
+    setLang(lang); setTab('lesson'); AhaLog.begin(cfg.id); replay();
     const ro = new ResizeObserver(() => { AhaStage.resize(); fit(); }); ro.observe($('stage'));
     document.fonts?.ready.then(fit);
     let last = 0, broken = '';

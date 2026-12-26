@@ -62,6 +62,12 @@ h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;flex:1 1 140px}
 .ask button[aria-disabled=true],#chk[aria-disabled=true]{opacity:.35;cursor:default}.ask button.right{background:var(--res);opacity:1}
 .no{animation:no .35s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
+/* ---------- List of given answers: parent page and "solve together" ---------- */
+.tries{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:16px}
+.tries .q{color:var(--mute);margin-top:6px}.tries b{font-weight:500}.tries span,.tries .info b,.none{color:var(--mute);font-size:15px;font-weight:400}
+.tries .yes b{color:var(--res)}
+#old{justify-self:center;width:min(100%,460px)}#old summary{cursor:pointer;color:var(--mute);min-height:44px;padding:10px 0;text-align:center}
+
 /* ---------- Control panels ---------- */
 .panel{padding:12px 16px 16px;display:grid;gap:12px;align-content:start;min-height:206px}
 #cap{margin:0;font-size:19px;line-height:1.4;min-height:2.8em;text-align:center;text-wrap:balance}
