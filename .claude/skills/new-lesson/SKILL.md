@@ -23,9 +23,11 @@ Check every number by calculating it. Use the words a German school uses (Vorzei
 - 20 to 30 beats, about 3 minutes. One thought per beat, at most two short sentences, at most 130 characters.
 - Order: the task, the parts, the idea step by step, back to the task, calculate, check another way, invite to practise.
 - Say what the rule does **not** cover.
-- Two or three questions, always at the hardest places. The beat after a question gives the answer and the reason. Each question needs a hint beat (`"hint": n`).
+- Two or three questions, always at the hardest places. The beat after a question gives the answer and the reason. Each question needs a hint beat (`"hint": n`). The right answer must not always be the same button.
 - A hint shows the picture again and asks. It never gives the answer.
 - `say`: numbers and signs as words. Put `|` before a clause that starts something on screen, best where a speaker pauses anyway. The beat is still spoken in one go.
+- An unknown number gets a letter that exists in both alphabets, never x, q or w, and the same letter in both languages. Choose one that starts with a consonant in Turkish and is not the first letter of another thing in the lesson; `m` ("me" / "em") works. In `say`, write the letter as it is spoken.
+- Calculation signs as in school: German "·" and ":", Turkish "×" and ":". So never use ":" for "unknown" in a calculation.
 
 ## 3. Build
 
@@ -73,3 +75,4 @@ What a lesson can use:
 | In an `extra` drawing, lines ran through labels and short arrows became blobs; the tests saw nothing | Give SVG labels an outline in the background colour, zoom in on small differences, and screenshot the try-out at both ends of every slider |
 | The help picture after a wrong choice was drawn from the true values and showed the asked number | Draw help pictures only from what the task gives, and test picture, board and help picture of every form for the answer |
 | A click test hung now and then: the mouse rested on the lower edge of an `.ask` button and the hover lift made it shake | Move the mouse away before a test clicks a choice |
+| "iks" for x was spelled out as "i ka se" by the Turkish voice, nobody noticed before the owner listened | Another letter, see section 2. For a doubtful word, compare its spoken length with a one-syllable word in the same sentence |
