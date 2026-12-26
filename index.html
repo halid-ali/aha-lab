@@ -20,6 +20,7 @@ h3{font-size:18px;font-weight:500;color:var(--mute);margin:18px 0 12px;padding-t
 .list a:hover img{border-color:var(--ink)}
 .list b{font-size:20px;line-height:1.2}
 .meta{font-size:15px;display:flex;gap:16px}
+footer{padding:40px 16px 0}footer a{color:var(--mute);display:inline-block;padding:10px 0}
 </style>
 </head>
 <body>
@@ -27,13 +28,14 @@ h3{font-size:18px;font-weight:500;color:var(--mute);margin:18px 0 12px;padding-t
 <header><h1>Aha Lab</h1><button id="lang"></button></header>
 <p class="lead" id="lead"></p>
 <div id="out"></div>
+<footer><a href="parent.html" id="parent"></a></footer>
 </main>
 <script src="lessons/catalog.js"></script>
 <script>
 {
   const T = {
-    tr: {lead: 'Gör, dene, anla. Bir ders seç ve başlat.', min: n => `${n} dakika`, done: 'Bitirdin', other: 'Deutsch'},
-    de: {lead: 'Sehen, probieren, verstehen. Such dir eine Lektion aus.', min: n => `${n} Minuten`, done: 'Geschafft', other: 'Türkçe'}
+    tr: {lead: 'Gör, dene, anla. Bir ders seç ve başlat.', min: n => `${n} dakika`, done: 'Bitirdin', parent: 'Veli sayfası', other: 'Deutsch'},
+    de: {lead: 'Sehen, probieren, verstehen. Such dir eine Lektion aus.', min: n => `${n} Minuten`, done: 'Geschafft', parent: 'Für Eltern', other: 'Türkçe'}
   };
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   let lang = get('aha:lang') === 'de' ? 'de' : 'tr';
@@ -42,6 +44,7 @@ h3{font-size:18px;font-weight:500;color:var(--mute);margin:18px 0 12px;padding-t
     document.documentElement.lang = lang;
     document.getElementById('lead').textContent = t.lead;
     document.getElementById('lang').textContent = t.other;
+    document.getElementById('parent').textContent = t.parent;
     document.getElementById('out').innerHTML = CATALOG.map(s => `<section><h2>${s.subject[lang]}</h2>${s.topics.map(p => `<h3>${p.title[lang]}</h3><div class="list">${p.lessons.map(l =>
       `<a href="lessons/${l.path}/index.html"><img src="lessons/${l.path}/thumb.svg" alt=""><b>${l.title[lang]}</b><p>${l.text[lang]}</p><span class="meta"><span>${t.min(l.minutes)}</span>${get('aha:done:' + l.path) ? `<span class="res">${t.done}</span>` : ''}</span></a>`).join('')}</div>`).join('')}</section>`).join('');
   }

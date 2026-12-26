@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aha Lab</title>
+<link rel="stylesheet" href="engine/engine.css">
+<style>
+#app{max-width:860px;padding-bottom:64px}
+main>section{padding:8px 16px 0;display:grid;gap:16px}
+p{margin:0;max-width:62ch}.mute{color:var(--mute);font-size:15px}.warn{color:var(--c1)}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}form label{display:grid;gap:6px;font-size:15px}
+.fld{width:180px}
+summary{cursor:pointer}
+.ses{border-top:1.5px solid var(--line);padding:4px 0}
+.ses>summary{padding:12px 0;display:grid;gap:4px;list-style:none}.ses>summary::-webkit-details-marker{display:none}
+.ses>summary b{font-size:19px;font-weight:500}.ses>summary b::before{content:"+";display:inline-block;width:1.1em;color:var(--mute)}.ses[open]>summary b::before{content:"−"}
+.counts{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}
+.ses>summary>*:not(b){padding-left:1.35rem}
+.item{display:grid;gap:8px;padding:16px 0;border-top:1px solid var(--soft)}
+.head{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}
+.head b{font-weight:700}
+.guess{color:var(--c1)}.stuck{color:var(--c2)}.first,.hint,.fixed{color:var(--res)}.left{color:var(--mute)}
+.item .row,.ses>.row{justify-content:flex-start}.ses>.row{padding:12px 0 16px;border-top:1px solid var(--soft)}
+a.btn{color:inherit;text-decoration:none}
+dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}dt{font-weight:500}dd{margin:0;color:var(--mute)}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><a class="home" id="home" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 3 4.500 8l5 5"/></svg></a><h1 id="title"></h1><button id="lang"></button></header>
+<section id="gate"><p id="gateText"></p><form id="pinF"><label><span id="pinL"></span><input class="fld" id="pin" type="password" autocomplete="off" minlength="4" required></label><button class="btn main" id="pinB"></button></form><p id="gateMsg" class="warn" aria-live="polite"></p></section>
+<section id="view" hidden><p id="state" aria-live="polite"></p><div class="row" style="justify-content:flex-start"><button class="btn" id="turn"></button><button class="btn" id="close"></button></div>
+<details id="legend"><summary class="mute"></summary><dl></dl></details><div id="out"></div></section>
+</main>
+<script src="lessons/catalog.js"></script>
+<script src="engine/log.js"></script>
+<script>
+{
+  const T = {
+    tr: {title: 'Veli sayfası', other: 'Deutsch', home: 'Bütün dersler',
+      set: 'Burada çocuğunuzun alıştırmaları nasıl çözdüğünü görürsünüz. Önce bir PIN belirleyin, kayıt ondan sonra başlar. Kayıtlar yalnızca bu tarayıcıda durur, hiçbir yere gönderilmez.',
+      setNote: 'PIN unutulursa geri alınamaz. O zaman tarayıcıda bu sitenin verilerini silmek gerekir, kayıtlar da silinir.',
+      ask: 'Kayıtları görmek için PIN’inizi yazın.', pin: 'PIN (en az 4 karakter)', save: 'PIN’i kaydet', open: 'Aç', bad: 'PIN doğru değil.', wait: s => `Çok fazla deneme. ${s} saniye bekleyin.`,
+      on: 'Kayıt açık. Bu tarayıcıda çözülen her soru kaydedilir.', off: 'Kayıt kapalı. Yeni sorular kaydedilmez.', turnOn: 'Kaydı aç', turnOff: 'Kaydı kapat', close: 'Kilitle',
+      none: 'Henüz kayıt yok. Bir derste alıştırma çözülünce burada görünür.', full: 'Kayıt yeri dolmak üzere. Eski oturumları silin, yoksa yeni sorular kaydedilemez.',
+      legend: 'Etiketler ne anlama geliyor?', v: {first: 'İlk seferde doğru', hint: 'İpucuyla doğru', fixed: 'Düşünüp düzeltti', guess: 'Deneme-yanılma', stuck: 'Takıldı', left: 'Bıraktı'},
+      d: {first: 'Hiç yanlış yapmadı.', hint: 'Yanlış yapmadı ama ipucuna baktı.', fixed: 'Bir iki yanlıştan sonra doğruyu buldu.', guess: 'Yanlıştan hemen sonra başka cevap verdi veya düğmeler beklerken bastı. Sürelere dayanan bir tahmindir.', stuck: 'Çok yanlış yaptı ya da çözüm gösterildi.', left: 'Çözmeden başka soruya geçti veya çıktı.'},
+      task: (n, l) => `${n}. soru${l ? ' · ' + l : ''}`, quiz: n => `${n}. soru · ders içinde`, levels: ['Kolay', 'Orta', 'Zor'], own: 'kendi sorusu', back: 'tekrar gelen tip',
+      min: s => s < 60 ? `${s} sn` : `${Math.floor(s / 60)} dk ${s % 60} sn`, away: s => `${s} ara`, count: n => `${n} soru`, done: 'dersi bitirdi',
+      rate: (a, b) => `Bu soru tipi, bütün oturumlarda: ${b} sorudan ${a} tanesi ilk seferde doğru.`, together: 'Birlikte çöz', inLesson: 'Derste aç', del: 'Oturumu sil', sure: 'Bu oturum kalıcı olarak silinecek. Emin misiniz?', locale: 'tr-TR'},
+    de: {title: 'Für Eltern', other: 'Türkçe', home: 'Alle Lektionen',
+      set: 'Hier sehen Sie, wie Ihr Kind die Aufgaben löst. Legen Sie zuerst eine PIN fest, danach beginnt die Aufzeichnung. Sie bleibt in diesem Browser und wird nirgendwohin geschickt.',
+      setNote: 'Eine vergessene PIN lässt sich nicht zurückholen. Dann müssen Sie die Daten dieser Seite im Browser löschen, auch die Aufzeichnung.',
+      ask: 'Geben Sie Ihre PIN ein, um die Aufzeichnung zu sehen.', pin: 'PIN (mindestens 4 Zeichen)', save: 'PIN speichern', open: 'Öffnen', bad: 'Die PIN stimmt nicht.', wait: s => `Zu viele Versuche. Warten Sie ${s} Sekunden.`,
+      on: 'Die Aufzeichnung läuft. Jede Aufgabe in diesem Browser wird gespeichert.', off: 'Die Aufzeichnung ist aus. Neue Aufgaben werden nicht gespeichert.', turnOn: 'Einschalten', turnOff: 'Ausschalten', close: 'Sperren',
+      none: 'Noch nichts aufgezeichnet. Sobald in einer Lektion geübt wird, steht es hier.', full: 'Der Speicher ist fast voll. Löschen Sie alte Sitzungen, sonst wird nichts Neues gespeichert.',
+      legend: 'Was bedeuten die Wörter?', v: {first: 'Gleich richtig', hint: 'Richtig mit Tipp', fixed: 'Überlegt und verbessert', guess: 'Durchprobiert', stuck: 'Hing fest', left: 'Abgebrochen'},
+      d: {first: 'Kein Fehler.', hint: 'Kein Fehler, aber den Tipp geöffnet.', fixed: 'Nach ein, zwei Fehlern richtig.', guess: 'Direkt nach einem Fehler etwas anderes geantwortet oder beim Warten gedrückt. Aus den Zeiten geschätzt.', stuck: 'Viele Fehler, oder die Lösung wurde gezeigt.', left: 'Ohne Lösung zur nächsten Aufgabe gewechselt oder die Seite verlassen.'},
+      task: (n, l) => `Aufgabe ${n}${l ? ' · ' + l : ''}`, quiz: n => `Aufgabe ${n} · in der Lektion`, levels: ['Leicht', 'Mittel', 'Schwer'], own: 'eigene Aufgabe', back: 'Art kam zurück',
+      min: s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`, away: s => `${s} Pause`, count: n => n === 1 ? '1 Aufgabe' : `${n} Aufgaben`, done: 'Lektion beendet',
+      rate: (a, b) => `Diese Art Aufgabe, in allen Sitzungen: ${a} von ${b} gleich richtig.`, together: 'Zusammen lösen', inLesson: 'In der Lektion öffnen', del: 'Sitzung löschen', sure: 'Diese Sitzung wird endgültig gelöscht. Sind Sie sicher?', locale: 'de-DE'}
+  };
+  const $ = i => document.getElementById(i), esc = AhaLog.esc, KEY = 'aha:log:pin', WAIT = 'aha:log:wait';
+  const read = k => { try { return localStorage.getItem(k); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const titles = Object.fromEntries(CATALOG.flatMap(s => s.topics.flatMap(p => p.lessons.map(l => [l.path, l.title]))));
+  const ORDER = ['first', 'hint', 'fixed', 'guess', 'stuck', 'left'];
+  let lang = read('aha:lang') === 'de' ? 'de' : 'tr', unlocked = false, hiddenAt = 0;
+
+  // ---------- PIN: keeps a child from looking, it does not encrypt the log ----------
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function hash(pin, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 200000}, key, 256));
+  }
+  $('pinF').onsubmit = async e => {
+    e.preventDefault();
+    const t = T[lang], pin = $('pin').value, saved = read(KEY), [fails, until] = (read(WAIT) || '0:0').split(':').map(Number);
+    if (until > Date.now()) { $('gateMsg').textContent = t.wait(Math.ceil((until - Date.now()) / 1000)); return; }
+    if (!saved) {
+      const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      write(KEY, salt + ':' + await hash(pin, salt)); AhaLog.turn(true);
+      navigator.storage?.persist?.().catch(() => {});   // asks the browser not to clear the log when space is short
+    } else {
+      const [salt, want] = saved.split(':');
+      if (await hash(pin, salt) !== want) {
+        write(WAIT, `${fails + 1}:${fails + 1 >= 5 ? Date.now() + 60000 : 0}`);
+        $('gateMsg').textContent = t.bad; $('pin').select(); return;
+      }
+    }
+    write(WAIT, '0:0'); unlocked = true; show();
+  };
+  const lock = () => { unlocked = false; $('out').innerHTML = ''; show(); };
+  $('close').onclick = lock;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (unlocked && Date.now() - hiddenAt > 10 * 60e3) lock();
+    else if (unlocked) sessions();
+  });
+
+  // ---------- Sessions ----------
+  const kindOf = (s, x) => x.kind === 'quiz' ? `${s.lesson} ${x.beat}` : x.own ? null : `${s.lesson} ${x.level} ${x.form || ''}`;
+  function sessions() {
+    const t = T[lang], all = AhaLog.list(), open = new Set([...document.querySelectorAll('.ses[open]')].map(d => d.dataset.id)), rate = {};
+    const time = (ms, o) => new Date(ms).toLocaleString(t.locale, o), clock = ms => time(ms, {hour: '2-digit', minute: '2-digit'});
+    for (const s of all) for (const x of s.items.filter(AhaLog.seen)) { const k = kindOf(s, x); if (k) { const r = rate[k] = rate[k] || [0, 0]; r[1]++; if (AhaLog.verdict(x) === 'first') r[0]++; } }
+    const item = (s, x, i, n) => {
+      const v = AhaLog.verdict(x), sec = Math.round(x.sec), away = Math.round((x.end - x.open) / 1000 - x.sec), r = rate[kindOf(s, x)];
+      const notes = [`${clock(x.open)}–${clock(x.end)}`, t.min(sec), away > 20 ? t.away(t.min(away)) : '', x.own ? t.own : '', x.back ? t.back : ''].filter(Boolean).join(' · ');
+      return `<div class="item"><div class="head"><b>${x.kind === 'quiz' ? t.quiz(n) : t.task(n, t.levels[x.level])}</b><span class="${v}">${t.v[v]}</span></div><p class="mute">${notes}</p>
+        <p>${esc(x.q || '')}</p>${AhaLog.tries(x, lang)}${r && r[1] > 1 ? `<p class="mute">${t.rate(...r)}</p>` : ''}
+        <div class="row"><a class="btn" target="_blank" href="lessons/${esc(s.lesson)}/index.html#replay=${esc(s.id)}.${i}">${x.kind === 'quiz' ? t.inLesson : t.together}</a></div></div>`;
+    };
+    $('state').textContent = AhaLog.isOn() ? t.on : t.off; $('turn').textContent = AhaLog.isOn() ? t.turnOff : t.turnOn;
+    $('out').innerHTML = (AhaLog.size() > 4e6 ? `<p class="warn">${t.full}</p>` : '') + (all.map(s => {
+      const n = {}, seen = s.items.filter(AhaLog.seen); seen.forEach(x => { const v = AhaLog.verdict(x); n[v] = (n[v] || 0) + 1; });
+      return `<details class="ses" data-id="${esc(s.id)}"${open.has(s.id) ? ' open' : ''}><summary><b>${esc((titles[s.lesson] || {})[lang] || s.lesson)}</b>
+        <span class="mute">${time(s.start, {weekday: 'long', day: 'numeric', month: 'long'})}, ${clock(s.start)}–${clock(s.end)} · ${t.count(seen.length)}${s.done ? ' · ' + t.done : ''}</span>
+        <span class="counts">${ORDER.filter(v => n[v]).map(v => `<span class="${v}">${t.v[v]}: ${n[v]}</span>`).join('')}</span></summary>
+        ${seen.map((x, i) => item(s, x, s.items.indexOf(x), i + 1)).join('')}<div class="row"><button class="btn" data-del="${esc(s.id)}">${t.del}</button></div></details>`;
+    }).join('') || `<p>${t.none}</p>`);
+  }
+  $('out').onclick = e => { const id = e.target.dataset.del; if (id && confirm(T[lang].sure)) { AhaLog.remove(id); sessions(); } };
+  $('turn').onclick = () => { AhaLog.turn(!AhaLog.isOn()); sessions(); };
+
+  function show() {
+    const t = T[lang], fresh = !read(KEY);
+    document.documentElement.lang = lang; document.title = `${t.title} · Aha Lab`;
+    $('title').textContent = t.title; $('lang').textContent = t.other; $('home').setAttribute('aria-label', t.home);
+    $('gate').hidden = unlocked; $('view').hidden = !unlocked; $('pin').value = ''; $('gateMsg').textContent = '';
+    $('gateText').innerHTML = fresh ? `${t.set}<br><br><span class="mute">${t.setNote}</span>` : t.ask;
+    $('pinL').textContent = t.pin; $('pinB').textContent = fresh ? t.save : t.open; $('close').textContent = t.close;
+    $('legend').querySelector('summary').textContent = t.legend;
+    $('legend').querySelector('dl').innerHTML = ORDER.map(v => `<dt class="${v}">${t.v[v]}</dt><dd>${t.d[v]}</dd>`).join('');
+    if (unlocked) sessions(); else $('pin').focus();
+  }
+  $('lang').onclick = () => { lang = lang === 'tr' ? 'de' : 'tr'; write('aha:lang', lang); show(); };
+  show();
+}
+</script>
+</body>
+</html>

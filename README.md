@@ -11,7 +11,8 @@ A stick figure on a flat dark background shows one idea at a time. Every lesson 
 | Path | What it is |
 |---|---|
 | `index.html` | Portal, lists the lessons from `lessons/catalog.js` |
-| `engine/` | Shared by all lessons: `player.js` (audio, quizzes, tabs), `stage.js` (number line, stick figure, arrows), `engine.css` |
+| `engine/` | Shared by all lessons: `player.js` (audio, quizzes, tabs), `log.js` (practice log on the device), `stage.js` (number line, stick figure, arrows), `engine.css` |
+| `parent.html` | For parents: every answer of the practice, in order and with times. Kept in the browser only, off until a PIN is set |
 | `lessons/<subject>/<lesson>/` | One lesson: `script.json` (narration), `lesson.js` (pictures and tasks), built audio |
 | `tools/` | `setup.sh` (voices), `build_audio.py` (narration), `template/` (start of a new lesson) |
 | `tests/` | Runs every lesson in a real browser |

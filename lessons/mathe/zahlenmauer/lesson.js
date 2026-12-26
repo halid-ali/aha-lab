@@ -675,6 +675,7 @@ const practice = {
       (at >= list.length && (x || ok) ? big(x ? `${x2c(U)}<span>=</span>${result}` : result, .65) : '');
   },
   answer,
+  text: k => story(k) + (k.claim === undefined ? '' : ' ' + claimed(k)),
   feedback(k, v) {
     const all = truth(k), a = answer(k), T = all[`${k.rows - 1},0`], b = k.bottom;
     if (k.level === 0) {
