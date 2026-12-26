@@ -58,7 +58,8 @@ h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;flex:1 1 140px}
 .ask{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .ask button{min-width:88px;height:60px;padding:0 18px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);font-size:28px;font-weight:700;line-height:1;transition:transform .12s}
 .ask button.sym{font-size:38px}
-.ask button:hover{transform:translateY(-2px)}
+.ask button:not([aria-disabled=true]):hover{transform:translateY(-2px)}
+.ask button[aria-disabled=true],#chk[aria-disabled=true]{opacity:.35;cursor:default}.ask button.right{background:var(--res);opacity:1}
 .no{animation:no .35s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
 /* ---------- Control panels ---------- */

@@ -657,8 +657,8 @@ function steps(k) {
 }
 
 const practice = {
-  make(level) {
-    const k = [level1, level2, level3][level](deal(level));
+  make(level, again) {   // again: a form that was too hard before, or nothing
+    const k = [level1, level2, level3][level](again || deal(level));
     k.seed = Math.random();
     if (k.form === 'tall') k.stone = pick(['x', 'b', 'a', 'd']);
     else if (level === 1) k.stone = pick(['x', 'x', 'a', 'd']);

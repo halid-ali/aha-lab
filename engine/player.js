@@ -5,10 +5,12 @@ const Aha = (() => {
   const UI = {
     tr: {lesson:'Ders', lab:'Dene', practice:'Alıştırma', start:'Dersi başlat', play:'Oynat', pause:'Duraklat', again:'Baştan', snd:'Ses açık', mut:'Ses kapalı', home:'Bütün dersler',
       run:'Tekrar göster', ansL:'Sonuç:', check:'Kontrol et', hint:'İpucu', levels:['Kolay','Orta','Zor'], fresh:'Yeni soru', ownL:'Kendi sorun:', open:'Aç', other:'Deutsch',
-      calc:'Şimdi hesapla.', bad:'Henüz değil, bir daha dene.', nan:'Buraya bir cevap yaz.', good:n => `Doğru! ${n > 1 ? `Üst üste ${n}. doğru cevap.` : 'Çok iyi.'}`, back:'Geri', next:'İleri', time:'Zaman'},
+      calc:'Şimdi hesapla.', bad:'Henüz değil, bir daha dene.', nan:'Buraya bir cevap yaz.', good:n => `Doğru! ${n > 1 ? `Üst üste ${n}. doğru cevap.` : 'Çok iyi.'}`, back:'Geri', next:'İleri', time:'Zaman',
+      shown:'Yeşil olan doğru.', again:'Buna benzer bir soru az önce zor gelmişti. Bu kez sen çöz!', goodHelp:more => `Doğru! ${more ? 'Benzer bir soru birazdan yine gelecek.' : 'Sıradakini yardımsız dene.'}`},
     de: {lesson:'Lernen', lab:'Probieren', practice:'Üben', start:'Los geht’s', play:'Abspielen', pause:'Pause', again:'Von vorn', snd:'Ton an', mut:'Ton aus', home:'Alle Lektionen',
       run:'Noch mal zeigen', ansL:'Ergebnis:', check:'Prüfen', hint:'Tipp', levels:['Leicht','Mittel','Schwer'], fresh:'Neue Aufgabe', ownL:'Eigene Aufgabe:', open:'Los', other:'Türkçe',
-      calc:'Jetzt rechne.', bad:'Noch nicht, versuch es noch mal.', nan:'Schreib hier eine Antwort.', good:n => `Richtig! ${n > 1 ? `Schon ${n} richtige hintereinander.` : 'Sehr gut.'}`, back:'Zurück', next:'Weiter', time:'Zeit'}
+      calc:'Jetzt rechne.', bad:'Noch nicht, versuch es noch mal.', nan:'Schreib hier eine Antwort.', good:n => `Richtig! ${n > 1 ? `Schon ${n} richtige hintereinander.` : 'Sehr gut.'}`, back:'Zurück', next:'Weiter', time:'Zeit',
+      shown:'Grün ist richtig.', again:'So eine Aufgabe war eben schwer. Diesmal schaffst du sie!', goodHelp:more => `Richtig! ${more ? 'Bald kommt noch eine ähnliche Aufgabe.' : 'Versuch die nächste ohne Hilfe.'}`}
   };
   const M = '−', $ = i => document.getElementById(i);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -133,33 +135,67 @@ const Aha = (() => {
   }
 
   // ---------- Practice tab: optional decision steps, then one answer ----------
+  // A brake against guessing: after a wrong choice the buttons rest while the picture explains it. The second wrong
+  // choice in a step shows the right one, the second wrong number shows the hint. A task that needed this much help
+  // comes back a little later with new numbers, if the lesson has question forms.
+  const REST = 3.4, REST_SHOWN = 5, LATER = 2;   // seconds, seconds, other tasks in between
   let lv = 0, streak = 0, pr = null;
-  function newTask(task) { pr = {task: task || cfg.practice.make(lv), at: 0, ok: false, helped: false, wrong: null, wp: 0, rp: 0, msg: ''}; $('ans').value = ''; pracUi(); }
+  const again = [[], [], []];   // per level: forms that come back
+  const missed = () => pr.shown || pr.misses > 1;
+  function newTask(task) {
+    if (pr && missed() && pr.task.form && !again[pr.lv].some(x => x.form === pr.task.form)) again[pr.lv].push({form: pr.task.form, wait: LATER});
+    let back = null;
+    if (!task) { again[lv].forEach(x => x.wait--); if (again[lv][0]?.wait < 0) back = again[lv].shift().form; }
+    pr = {task: task || cfg.practice.make(lv, back), lv, at: 0, ok: false, helped: false, wrong: null, wp: 0, rp: 0, msg: back ? t('again') : '',
+      rest: 0, misses: 0, stepMisses: 0, typed: 0, last: null, reveal: false, shown: false};
+    $('ans').value = ''; pracUi();
+  }
   const steps = () => cfg.practice.steps ? cfg.practice.steps(pr.task) : [];
   const solved = () => pr.at >= steps().length;
+  const praise = () => missed() ? t('goodHelp')(!!pr.task.form) : t('good')(streak);
   function pracUi(m) {
     boardKey = ''; pr.msg = m ?? pr.msg;
     $('msg').textContent = pr.msg || (solved() ? t('calc') : t('pick'));
     $('ansF').hidden = !solved() || pr.ok;
     document.querySelectorAll('#lv button').forEach((b, i) => b.setAttribute('aria-pressed', i === lv));
+    restUi();
+  }
+  // aria-disabled keeps the keyboard focus on the button, "disabled" would lose it
+  function restUi() {
+    const s = pr.reveal && steps()[pr.at];
+    document.querySelectorAll('#board [data-a]').forEach((b, i) => { b.setAttribute('aria-disabled', pr.rest > 0); b.classList.toggle('right', !!s && s.options[i][1] === s.answer); });
+    $('chk').setAttribute('aria-disabled', pr.rest > 0);
   }
   function pracStep(i, btn) {
+    if (pr.rest > 0) return;
     const s = steps()[pr.at];
-    if (s.options[i][1] === s.answer) { pr.wrong = null; pr.at++; pracUi(''); }
-    else { pr.wrong = s; pr.wp = 0; pr.helped = true; $('msg').textContent = pr.msg = s.wrong; shake(btn); }
+    if (s.options[i][1] === s.answer) { pr.wrong = null; pr.stepMisses = 0; pr.at++; return pracUi(''); }
+    pr.wrong = s; pr.wp = 0; pr.helped = true; pr.misses++;
+    if (++pr.stepMisses > 1) pr.reveal = pr.shown = true;
+    pr.rest = pr.reveal ? REST_SHOWN : REST;
+    $('msg').textContent = pr.msg = (pr.reveal ? t('shown') + ' ' : '') + s.wrong; shake(btn); restUi();
   }
   const norm = s => ('' + s).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.').replace(/^\+/, '').toLowerCase();
   function pracCheck(e) {
     e.preventDefault();
+    if (pr.rest > 0) return;
     const v = norm($('ans').value), a = cfg.practice.answer(pr.task), numeric = typeof a === 'number';
     if (!v || numeric && !/^-?\d+(\.\d+)?$/.test(v)) return pracUi(t('nan'));
-    if (numeric ? +v === a : v === norm(a)) { pr.ok = true; streak = pr.helped ? 0 : streak + 1; return pracUi(t('good')(streak)); }
-    pr.helped = true; pracUi((cfg.practice.feedback && cfg.practice.feedback(pr.task, numeric ? +v : v)) || t('bad'));
+    if (numeric ? +v === a : v === norm(a)) { pr.ok = true; streak = pr.helped ? 0 : streak + 1; return pracUi(praise()); }
+    pr.helped = true;
+    if (v !== pr.last) { pr.last = v; pr.misses++; pr.typed++; }   // pressing twice is one mistake
+    const why = (cfg.practice.feedback && cfg.practice.feedback(pr.task, numeric ? +v : v)) || t('bad');
+    if (pr.typed > 1) pr.rest = REST;
+    pracUi(pr.typed > 1 ? why + ' ' + cfg.practice.hint(pr.task) : why);
   }
   function pracFrame(dt, now) {
+    if (pr.rest > 0 && (pr.rest -= dt) <= 0) {
+      if (pr.reveal) { pr.reveal = false; pr.wrong = null; pr.stepMisses = 0; pr.at++; pracUi(''); } else restUi();
+    }
     const st = steps();
     setBoard('P' + lang + pr.at + pr.ok, () => cfg.practice.board(pr.task, pr.at, pr.ok) + (solved() ? '' : askRow(st[pr.at].options, 'a')));
-    if (pr.wrong) { pr.wp = Math.min(1, pr.wp + dt / 3.4); return AhaStage.draw(pr.wrong.pose(pr.wp), now); }
+    if (pr.rest > 0) restUi();   // the board may be new, for example after a change of language
+    if (pr.wrong) { pr.wp = Math.min(1, pr.wp + dt / REST); return AhaStage.draw(pr.wrong.pose(pr.wp), now); }
     if (pr.ok) pr.rp += dt;
     AhaStage.draw(cfg.practice.pose(pr.task, pr.ok ? pr.rp : null), now);
   }
@@ -206,7 +242,7 @@ const Aha = (() => {
     for (const [id, k] of [['run','run'],['ansL','ansL'],['chk','check'],['hint','hint'],['new','fresh'],['ownL','ownL'],['ownB','open']]) $(id).textContent = t(k);
     document.querySelectorAll('#lv button').forEach((b, j) => { b.textContent = t('levels')[j]; });
     $('chips').innerHTML = t('chapters').map(c => `<button>${c}</button>`).join('');
-    loadAudio(); if (cfg.lab) labBuild(); if (cfg.practice) pracUi(pr.ok ? t('good')(streak) : ''); boardKey = ''; ui();
+    loadAudio(); if (cfg.lab) labBuild(); if (cfg.practice) pracUi(pr.ok ? praise() : ''); boardKey = ''; ui();
   }
   function wire() {
     $('board').onclick = e => {
@@ -252,8 +288,8 @@ const Aha = (() => {
     beats: () => LES.map(b => [b.id, at0(b), len(b), b.quiz || 0]), seek: x => { started = true; $('go').hidden = true; seek(x); },
     state: () => ({time, playing, quiz: quiz && quiz.id, audio: auOK, hint: !!seg, lang}),
     quiz: n => cfg.quizzes[n].options.findIndex(o => o[1] === cfg.quizzes[n].answer),
-    task: level => { lv = level; newTask(); return pr.task; }, step: () => { const s = steps()[pr.at]; return s ? s.options.findIndex(o => o[1] === s.answer) : -1; },
-    answer: () => cfg.practice.answer(pr.task)
+    task: level => { lv = level; newTask(cfg.practice.make(level)); return pr.task; }, step: () => { const s = steps()[pr.at]; return s ? s.options.findIndex(o => o[1] === s.answer) : -1; },
+    answer: () => cfg.practice.answer(pr.task), current: () => pr.task, rest: () => pr.rest, wake: () => { pr.rest = Math.min(pr.rest, .001); }
   };
   return {start, t, cue, still, walk, clamp, ease, sign, rnd, num: AhaStage.num, M, test};
 })();

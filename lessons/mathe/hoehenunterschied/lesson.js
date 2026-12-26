@@ -433,8 +433,8 @@ function taskSketch(x, {solved = false, z = 0, walk = null} = {}) {
 }
 const signs = [['+', 1], [M, -1]];
 const practice = {
-  make(level) {
-    const form = deal(level), block = chance(.3);
+  make(level, again) {   // again: a form that was too hard before, or nothing
+    const form = again || deal(level), block = chance(.3);
     return {form, block, ...[makeOne, makeTwo, makeThree][level](form, block)};
   },
   steps(x) {
