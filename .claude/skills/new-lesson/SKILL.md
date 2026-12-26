@@ -71,3 +71,5 @@ What a lesson can use:
 | "He" and "the pitch" stayed in the text after the figure changed | After a change of picture, reread every caption in both languages |
 | `tools/setup.sh` found no sherpa-onnx wheel on Python 3.15 | Run setup and build in a venv with an older Python (3.9 worked) |
 | In an `extra` drawing, lines ran through labels and short arrows became blobs; the tests saw nothing | Give SVG labels an outline in the background colour, zoom in on small differences, and screenshot the try-out at both ends of every slider |
+| The help picture after a wrong choice was drawn from the true values and showed the asked number | Draw help pictures only from what the task gives, and test picture, board and help picture of every form for the answer |
+| A click test hung now and then: the mouse rested on the lower edge of an `.ask` button and the hover lift made it shake | Move the mouse away before a test clicks a choice |
