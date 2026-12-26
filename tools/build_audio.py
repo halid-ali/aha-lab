@@ -3,7 +3,7 @@
 
 usage: python3 tools/build_audio.py lessons/<subject>/<lesson> [tr] [de]     (default: both languages)
 
-Turkish is spoken by Google (needs GOOGLE_TTS_API_KEY, see .env.example), German by a voice on this computer.
+Google speaks (needs GOOGLE_TTS_API_KEY, see .env.example). The voices on this computer are not heard, they only find the cues.
 
 script.json: a list of beats
   id     unique, matches a scene in lesson.js
@@ -20,19 +20,20 @@ import numpy as np, sherpa_onnx, soundfile as sf
 import align, google_voice
 
 VOICES = Path(os.environ.get('AHA_VOICES', Path.home() / '.cache/aha-lab-voices'))
-VOICE = {'tr': ('vits-piper-tr_TR-fahrettin-medium', 'tr_TR-fahrettin-medium', 0.84), 'de': ('vits-piper-de_DE-thorsten-high', 'de_DE-thorsten-high', 0.85)}
-GOOGLE = {'tr': ('tr-TR-Chirp3-HD-Aoede', 0.95)}   # these languages are spoken by Google, their local voice only finds the cues
-LEAD, TAIL, GAP = .15, .7, .16   # seconds of silence before a beat, after it and between clauses
+# Heard: Google voice and speed. Not heard: the local voice that finds the cues, see align.py
+GOOGLE = {'tr': ('tr-TR-Chirp3-HD-Aoede', 0.95), 'de': ('de-DE-Chirp3-HD-Achird', 0.95)}
+GUIDE = {'tr': ('vits-piper-tr_TR-fahrettin-medium', 'tr_TR-fahrettin-medium', 0.84), 'de': ('vits-piper-de_DE-thorsten-high', 'de_DE-thorsten-high', 0.85)}
+LEAD, TAIL = .15, .7   # seconds of silence before a beat and after it
 
 
 def load(lang):
-    """The local voice. As a guide for the cues it speaks without random variation, so a rebuild gives the same times."""
-    folder, model, speed = VOICE[lang]
+    """The guide voice. It speaks without random variation, so a rebuild gives the same times."""
+    folder, model, speed = GUIDE[lang]
     p = VOICES / folder
     if not p.exists():
         sys.exit(f'Voice missing: {p}. Run tools/setup.sh first.')
     vits = sherpa_onnx.OfflineTtsVitsModelConfig(model=f'{p}/{model}.onnx', tokens=f'{p}/tokens.txt', data_dir=f'{p}/espeak-ng-data',
-                                                   **({'noise_scale': 0.0, 'noise_scale_w': 0.0} if lang in GOOGLE else {}))
+                                                   noise_scale=0.0, noise_scale_w=0.0)
     return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=vits, num_threads=2))), speed
 
 
@@ -51,20 +52,10 @@ def trim(x, text):
     return x
 
 
-def joined(tts, parts, speed):
-    """Speaks the clauses one by one. Returns samples, sample rate and the start of every clause but the first."""
-    sr = tts.sample_rate
-    a, starts = np.zeros(0, np.float32), []
-    for i, p in enumerate(parts):
-        if i:
-            a = np.concatenate([a, np.zeros(int(GAP * sr), np.float32)])
-            starts.append(len(a))
-        a = np.concatenate([a, clause(tts, p, speed)])
-    return a, sr, starts
+def speak(tts, parts, speed, lang):
+    """Speaks all clauses in one go, because a clause on its own gets a wrong melody.
 
-
-def whole(tts, parts, speed, lang):
-    """Speaks all clauses in one go, because a clause on its own gets a wrong melody. Same result as joined()."""
+    Returns samples, sample rate and the start of every clause but the first."""
     text = ' '.join(parts)
     x, sr = google_voice.speak(text, *GOOGLE[lang], VOICES / 'google')
     a = trim(x, text)
@@ -77,7 +68,7 @@ def track(beats, lang, folder):
     out, pos, rows = [], 0, {}
     for b in beats:
         parts = [p.strip() for p in b[lang].get('say', b[lang]['caption']).split('|') if p.strip()]
-        a, sr, starts = whole(tts, parts, speed, lang) if lang in GOOGLE else joined(tts, parts, speed)
+        a, sr, starts = speak(tts, parts, speed, lang)
         a = np.tanh(a * .11 / np.sqrt(np.mean(a ** 2)) * 1.05) / 1.05
         lead = int(LEAD * sr)
         s = np.zeros(lead + int(max(len(a) / sr + TAIL, b.get('min', 0)) * sr), np.float32)
@@ -100,9 +91,9 @@ def built(folder):
 def main():
     folder = Path(sys.argv[1])
     beats = json.loads((folder / 'script.json').read_text('utf-8'))
-    langs = sys.argv[2:] or list(VOICE)
+    langs = sys.argv[2:] or list(GOOGLE)
     rows = {}
-    for lang in VOICE:
+    for lang in GOOGLE:
         # A language that is not rebuilt keeps its audio and its times
         rows[lang] = track(beats, lang, folder) if lang in langs else {b['id']: b[lang] for b in built(folder)}
     lines = [json.dumps({**{k: b[k] for k in ('id', 'ch', 'quiz', 'hint') if k in b}, 'tr': rows['tr'][b['id']], 'de': rows['de'][b['id']]}, ensure_ascii=False) for b in beats]

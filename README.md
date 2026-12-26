@@ -29,8 +29,8 @@ tools/setup.sh                                                # once, for buildi
 python3 tools/build_audio.py lessons/mathe/klammern-aufloesen # after changing script.json; add "tr" or "de" for one language
 ```
 
-Turkish narration is spoken by Google Cloud Text-to-Speech and needs a key: copy `.env.example` to `.env`. German is spoken on your own computer.
+Building narration needs a key for Google Cloud Text-to-Speech: copy `.env.example` to `.env`. The site itself needs no key.
 
 ## Credits
 
-Voices: [Thorsten](https://github.com/thorstenMueller/Thorsten-Voice) (German, CC0), spoken with a Piper model through sherpa-onnx, and Google Cloud Text-to-Speech, Chirp 3 HD "Aoede" (Turkish). The CC0 voice Fahrettin only helps to find the timing of the Turkish narration. Font: [Lexend](https://www.lexend.com), SIL Open Font License (`engine/fonts/LICENSE`).
+Voices: Google Cloud Text-to-Speech, Chirp 3 HD "Achird" (German) and "Aoede" (Turkish). The timing is found with the CC0 voices [Thorsten](https://github.com/thorstenMueller/Thorsten-Voice) and Fahrettin, Piper models run by sherpa-onnx. Font: [Lexend](https://www.lexend.com), SIL Open Font License (`engine/fonts/LICENSE`).
