@@ -177,6 +177,7 @@ def test_every_form_hides_its_answer_until_it_is_solved(open_page, lang, level):
                 page.wait_for_timeout(700)
                 check('help picture')
                 assert page.inner_text('#msg')
+                page.evaluate('Aha.test.wake()')   # the buttons rest after a wrong choice
                 choose(page, step)
                 frames(page)
                 check('after a decision')

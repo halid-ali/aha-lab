@@ -125,6 +125,7 @@ def test_number_that_is_not_needed(open_page, level):
     assert needed.count() == len(task['facts']) + 1
     needed.first.click()
     assert 'lazım' in page.inner_text('#msg')
+    page.evaluate('Aha.test.wake()')   # the buttons rest after a wrong choice
     page.click(f'[data-a="{page.evaluate("Aha.test.step()")}"]')
     page.wait_for_timeout(60)
     assert [b.strip() for b in page.locator('.ask button').all_inner_texts()] == ['+', '−']
