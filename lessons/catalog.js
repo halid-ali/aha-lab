@@ -8,6 +8,10 @@ const CATALOG = [
     {title: {tr: 'Metin soruları', de: 'Sachaufgaben'}, lessons: [
       {path: 'mathe/hoehenunterschied', minutes: 3, title: {tr: 'Yükseklik farkı', de: 'Höhenunterschied'},
         text: {tr: '“Daha yüksek” her zaman artı mı demek? Bir dağ çizimiyle nokta ve oku ayır.', de: 'Heißt „höher als“ immer plus? Eine Bergskizze trennt den Punkt vom Pfeil.'}}
+    ]},
+    {title: {tr: 'Doğal sayılar', de: 'Natürliche Zahlen'}, lessons: [
+      {path: 'mathe/zahlenmauer', minutes: 3, title: {tr: 'Sayı duvarı', de: 'Zahlenmauer'},
+        text: {tr: 'Yalnızca üç taş belliyken nereden başlanır? Duvar açılıyor ve x iki kere görünüyor.', de: 'Nur drei Steine sind bekannt: Wo fängt man an? Die Mauer öffnet sich und zeigt x zweimal.'}}
     ]}
   ]}
 ];
