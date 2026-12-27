@@ -191,7 +191,11 @@ def test_every_form_hides_its_answer_until_it_is_solved(open_page, lang, level):
 def test_right_choice_is_not_always_in_the_same_place(open_page, level):
     page = practice(open_page)
     places = {}
-    for _ in range(90):
+    # Some choices are first three times out of four, so a fixed small number of tasks failed by chance.
+    # At least 90 tasks, then only until every choice has moved
+    for n in range(900):
+        if n >= 90 and all(len(seen) > 1 for seen in places.values()):
+            break
         task = page.evaluate(f'Aha.test.task({level})')
         i = 0
         while (step := page.evaluate('Aha.test.step()')) >= 0:
@@ -208,8 +212,10 @@ def test_right_choice_is_not_always_in_the_same_place(open_page, level):
 @pytest.mark.parametrize('level,form', [(1, 'wrong'), (2, 'fix')])
 def test_shown_solution_is_really_wrong(open_page, lang, level, form):
     page = practice(open_page, lang, 360)
-    kinds = set()
-    for _ in range(8):
+    kinds, wanted = set(), {None} if level == 1 else {'edge', 'once'}
+    for n in range(60):   # at least 8 tasks, then until both kinds of mistake have come
+        if n >= 8 and kinds == wanted:
+            break
         task = task_of(page, level, form)
         answer, _values = solve(task)
         calc, claim = re.search(r'm = ([\d() +−:]+?) = (\d+)', page.evaluate(BOARD)).groups()
@@ -217,7 +223,7 @@ def test_shown_solution_is_really_wrong(open_page, lang, level, form):
         if level == 1:
             assert int(claim) == 2 * answer, 'this one forgot to halve'
         kinds.add(task.get('kind'))
-    assert kinds == ({None} if level == 1 else {'edge', 'once'})
+    assert kinds == wanted
 
 
 @pytest.mark.parametrize('form,level,wrong,word', [
