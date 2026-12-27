@@ -71,7 +71,7 @@ const texts = {
  *   walk:   {a, b, side, k}        a ring that walks along a column from a to b
  *   rings:  [ids]                  circle around a place
  * } */
-const MUTE = '#a9b8cc';
+const MUTE = AhaStage.colors.mute;
 const group = (o, s) => o <= .01 ? '' : o >= 1 ? s : `<g opacity="${o.toFixed(2)}">${s}</g>`;
 const dashed = (x1, y1, x2, y2, color, w = 2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${w}" stroke-dasharray="5 6" fill="none"/>`;
 
@@ -110,7 +110,7 @@ function draw(S) {
       // In the middle column the level lines would cross the labels, short ticks mark both heights instead
       const level = id => a.side === 'M' && z < .5 ? `<path d="M${x - 10} ${Y(h[id])}h20" stroke="${C.ink}" stroke-width="2"/>` : dashed(px[id], Y(h[id]), x, Y(h[id]), MUTE);
       let part = level(a.a) + ((a.k ?? 1) > .98 ? level(a.b) : '');
-      if (len > 1) part += `<path d="M${x} ${y1}V${y2}M${x - q} ${y2 - d * q}L${x} ${y2}L${x + q} ${y2 - d * q}" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="${x}" cy="${y1}" r="7" fill="${color}"/>`;
+      if (len > 1) part += `<path d="M${x} ${y1}V${y2}M${x - q} ${y2 - d * q}L${x} ${y2}L${x + q} ${y2 - d * q}" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="${x}" cy="${y1}" r="6" fill="${color}"/>`;
       if (a.ring) part += `<circle cx="${x}" cy="${y1}" r="14" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
       if (a.v && (a.k ?? 1) > .35) {
         const mid = (y1 + Y(h[a.b])) / 2 + 6, style = {size, color: col[a.c || 'c2']};
@@ -125,7 +125,7 @@ function draw(S) {
 
     Object.entries(S.places).forEach(([id, p]) => {
       const x = px[id], y = Y(h[id]), color = col[p.c] || C.ink;
-      let part = `<circle cx="${x}" cy="${y}" r="${p.c ? 6.5 : 4.5}" fill="${color}"/>`;
+      let part = `<circle cx="${x}" cy="${y}" r="${p.c ? 9 : 6.5}" fill="${color}" stroke="${C.bg}" stroke-width="4"/>`;
       const ringed = (S.rings || []).includes(id), gap = ringed ? 19 : 11;
       if (ringed) part += `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${C.ink}" stroke-width="3" stroke-dasharray="6 5"/>`;
       // Where the two lines of text go: [x, anchor, baseline of the height, baseline of the name]

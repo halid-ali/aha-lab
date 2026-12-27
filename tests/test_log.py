@@ -217,11 +217,13 @@ def test_parent_page_shows_opens_and_deletes(open_page, width):
     page.goto(page.url.split('/lessons')[0] + '/parent.html')
     unlock(page)
     page.wait_for_selector('.ses')
-    for _ in range(2):
-        if not page.locator('.ses[open]').count():
-            page.click('.ses > summary')
-        shown = page.locator('.tries .yes b, .tries .wrong b').all_inner_texts()
-        assert [s[2:] for s in shown] == [v for _k, v, _ok in expected]
+    for _ in range(2):   # the open question stays open when the language changes
+        if not page.locator('.item[open]').count():
+            assert page.is_hidden('.tries')
+            page.click('.item > summary')
+        shown = page.locator('.tries .yes b, .tries .wrong b')
+        assert shown.all_inner_texts() == [v for _k, v, _ok in expected]
+        assert [c == 'yes' for c in page.eval_on_selector_all('.tries li.yes, .tries li.wrong', 'l => l.map(e => e.className)')] == [ok for *_, ok in expected]
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         text = page.inner_text('#view')
         assert 'undefined' not in text and 'NaN' not in text and 'Invalid' not in text
@@ -239,6 +241,39 @@ def test_parent_page_shows_opens_and_deletes(open_page, width):
     assert page.locator('.ses').count() == 0 and page.evaluate('AhaLog.list().length') == 0
     page.click('#turn')
     assert not page.evaluate('AhaLog.isOn()')
+
+
+def record(sid, start, *events):
+    items = [{'kind': 'task', 'task': {}, 'level': 0, 'form': 'a', 'q': f'Question {n + 1}', 'open': start, 'end': start + 60000, 'sec': 60,
+              'ok': bool(ev) and ev[-1]['ok'], 'ev': ev} for n, ev in enumerate(events)]
+    return {'id': sid, 'lesson': 'mathe/zahlenmauer', 'start': start, 'end': start + 60000 * len(items), 'items': items}
+
+
+@pytest.mark.parametrize('width', [360, 900, 1120, 1280])
+def test_parent_page_opens_one_question_and_filters(open_page, width):
+    page = open_page('parent.html', width)
+    right, fixed = [pick(20, '7', True, 'type')], [pick(20, '6', k='type'), pick(50, '7', True, 'type')]
+    for r in (record('new', 1790000000000, right, fixed, right), record('old', 1780000000000, right)):
+        page.evaluate("r => localStorage.setItem('aha:log:s:' + r.id, JSON.stringify(r))", r)
+    unlock(page)
+    page.wait_for_selector('.item')
+    assert page.locator('.item').count() == 3 and page.locator('.item[open]').count() == 0
+    for n in (0, 2):
+        page.click(f'.item >> nth={n} >> summary')
+        assert page.eval_on_selector_all('.item', 'l => l.map(e => e.open)') == [i == n for i in range(3)], 'only one question is open'
+        box, head = (page.locator(f'.item >> nth={n} >> {s}').bounding_box() for s in ('.more', 'summary'))
+        assert abs(box['y'] - head['y'] - head['height']) < 2, 'the details open right below the pressed line'
+    page.click('#filter button >> nth=1')
+    assert page.locator('.item .q').all_inner_texts() == ['Question 2']
+    assert page.locator('.item .q').bounding_box()['width'] > 180, 'room for the question'
+    if width == 360:
+        assert page.locator('.ses:visible').count() == 1
+        page.click('.ses[aria-current=true]')
+    page.click('.ses[data-id=old]')
+    assert page.locator('.item').count() == 1 and page.get_attribute('#filter button >> nth=0', 'aria-pressed') == 'true'
+    page.click('#filter button >> nth=1')
+    assert page.locator('.item').count() == 0 and page.inner_text('#one .mute >> nth=1')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
 
 def test_typed_text_is_never_run_as_html(open_page):

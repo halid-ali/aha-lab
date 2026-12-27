@@ -108,6 +108,7 @@ const Aha = (() => {
     AhaStage.draw(s.pose(p), now);
     if (!quiz && $('cap').textContent !== b[lang][0]) $('cap').textContent = b[lang][0];
     if (document.activeElement !== $('bar') || playing) $('bar').value = time / total() * 1000;
+    showTime();
   }
 
   // ---------- Try-out tab ----------
@@ -151,7 +152,7 @@ const Aha = (() => {
     let back = null;
     if (!task) { again[lv].forEach(x => x.wait--); if (again[lv][0]?.wait < 0) back = again[lv].shift().form; }
     pr = {task: task || cfg.practice.make(lv, back), lv, at: 0, ok: false, helped: false, wrong: null, wp: 0, rp: 0, msg: back ? t('again') : '',
-      rest: 0, misses: 0, stepMisses: 0, typed: 0, last: null, reveal: false, shown: false, own: !!own, back: !!back, log: undefined};
+      rest: 0, tried: [], misses: 0, stepMisses: 0, typed: 0, last: null, reveal: false, shown: false, own: !!own, back: !!back, log: undefined};
     $('ans').value = ''; pracUi();
   }
   const steps = () => cfg.practice.steps ? cfg.practice.steps(pr.task) : [];
@@ -167,15 +168,15 @@ const Aha = (() => {
   // aria-disabled keeps the keyboard focus on the button, "disabled" would lose it
   function restUi() {
     const s = pr.reveal && steps()[pr.at];
-    document.querySelectorAll('#board [data-a]').forEach((b, i) => { b.setAttribute('aria-disabled', pr.rest > 0); b.classList.toggle('right', !!s && s.options[i][1] === s.answer); });
-    $('chk').setAttribute('aria-disabled', pr.rest > 0);
+    document.querySelectorAll('#board [data-a]').forEach((b, i) => { b.setAttribute('aria-disabled', pr.rest > 0); b.classList.toggle('right', !!s && s.options[i][1] === s.answer); b.classList.toggle('tried', pr.tried.includes(i)); });
+    $('chk').setAttribute('aria-disabled', pr.rest > 0); $('p-practice').classList.toggle('good', pr.ok);
   }
   function pracStep(i, btn) {
     const s = steps()[pr.at], right = s.options[i][1] === s.answer, v = btn.textContent, q = s.q;
     if (pr.rest > 0) return AhaLog.event(pr.log, 'early', {v, q});
     AhaLog.event(pr.log, 'pick', {v, q, ok: right});
-    if (right) { pr.wrong = null; pr.stepMisses = 0; pr.at++; return pracUi(''); }
-    pr.wrong = s; pr.wp = 0; pr.helped = true; pr.misses++;
+    if (right) { pr.wrong = null; pr.stepMisses = 0; pr.tried = []; pr.at++; return pracUi(''); }
+    pr.wrong = s; pr.tried.push(i); pr.wp = 0; pr.helped = true; pr.misses++;
     if (++pr.stepMisses > 1) { pr.reveal = pr.shown = true; AhaLog.event(pr.log, 'shown', {q}); }
     pr.rest = pr.reveal ? REST_SHOWN : REST;
     $('msg').textContent = pr.msg = (pr.reveal ? t('shown') + ' ' : '') + s.wrong; shake(btn); restUi();
@@ -203,47 +204,60 @@ const Aha = (() => {
   }
   function pracFrame(dt, now) {
     if (pr.rest > 0 && (pr.rest -= dt) <= 0) {
-      if (pr.reveal) { pr.reveal = false; pr.wrong = null; pr.stepMisses = 0; pr.at++; pracUi(''); } else restUi();
+      if (pr.reveal) { pr.reveal = false; pr.wrong = null; pr.stepMisses = 0; pr.tried = []; pr.at++; pracUi(''); } else restUi();
     }
     const st = steps();
     setBoard('P' + lang + pr.at + pr.ok, () => cfg.practice.board(pr.task, pr.at, pr.ok) + (solved() ? '' : askRow(st[pr.at].options, 'a')));
     if (pr.log === undefined) pr.log = AhaLog.open({kind: 'task', task: pr.task, level: pr.lv, form: pr.task.form, own: pr.own, back: pr.back, lang, q: taskText()});
     AhaLog.tick(pr.log);
-    if (pr.rest > 0) restUi();   // the board may be new, for example after a change of language
+    if (pr.rest > 0 || pr.tried.length) restUi();   // the board may be new, for example after a change of language
     if (pr.wrong) { pr.wp = Math.min(1, pr.wp + dt / REST); return AhaStage.draw(pr.wrong.pose(pr.wp), now); }
     if (pr.ok) pr.rp += dt;
     AhaStage.draw(cfg.practice.pose(pr.task, pr.ok ? pr.rp : null), now);
   }
 
   // ---------- Page ----------
-  const I = {play:'<path d="M4 2v12l10-6z"/>', pause:'<path d="M3 2h4v12H3zM9 2h4v12H9z"/>', snd:'<path d="M2 5.5h3L9 2v12L5 10.5H2zM11 5q2 3 0 6l1 1q3-4 0-8z"/>', mut:'<path d="M2 5.5h3L9 2v12L5 10.5H2zM10.5 6l1-1 4 5-1 1z"/>', prev:'<path d="M13 2v12L5 8zM3 2h2v12H3z"/>', next:'<path d="M3 2v12l8-6zM11 2h2v12h-2z"/>'};
-  const ico = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${I[k]}</svg>`;
-  const PAGE = () => `<header><a class="home" id="home" href="../../../index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 3 4.500 8l5 5"/></svg></a><h1 id="title"></h1>
-    <div class="tabs" id="tabs"><button data-tab="lesson"></button>${cfg.lab ? '<button data-tab="lab"></button>' : ''}${cfg.practice ? '<button data-tab="practice"></button>' : ''}</div><button id="lang"></button></header>
-    <section id="stage"><div id="board"></div><svg id="pitch" aria-hidden="true"></svg><button id="go"><span>${ico('play')}<em style="font-style:normal"></em></span></button></section>
-    <section class="panel" id="p-lesson"><p id="cap"></p><input id="bar" type="range" min="0" max="1000" value="0">
-      <div class="row"><button class="btn" id="prev">${ico('prev')}</button><button class="btn main" id="play"></button><button class="btn" id="next">${ico('next')}</button><button class="btn" id="spd">1×</button><button class="btn" id="mute"></button></div><div class="chips" id="chips"></div></section>
+  const I = {play: '<path d="M8 5.5v13l11-6.500z" fill="currentColor"/>', pause: '<path d="M8 5.5v13M16 5.5v13"/>', again: '<path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/>', prev: '<path d="M17 6l-7 6 7 6zM7 6v12"/>', next: '<path d="M7 6l7 6-7 6zM17 6v12"/>',
+    snd: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>', mut: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>', home: '<path d="M14 5l-7 7 7 7"/>',
+    bulb: '<path d="M9 18h6M10 21h4M8.500 14.500a6 6 0 117 0c-.6.5-.8 1-.8 1.700H9.300c0-.7-.2-1.200-.8-1.700z"/>', fresh: '<path d="M10 5l7 7-7 7"/>'};
+  const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+  const PAGE = () => `<header><a class="home" id="home" href="../../../index.html">${ico('home')}</a><h1 id="title"></h1>
+    <div class="tabs" id="tabs"><button data-tab="lesson"></button>${cfg.lab ? '<button data-tab="lab"></button>' : ''}${cfg.practice ? '<button data-tab="practice"></button>' : ''}</div><button class="btn" id="lang"></button></header>
+    <div id="levels" hidden><span class="tabs" id="lv"><button></button><button></button><button></button></span></div>
+    <section id="stage"><div id="board"></div><svg id="pitch" aria-hidden="true"></svg><button id="go"><span>${ico('play')}<b></b></span></button></section>
+    <section class="panel" id="p-lesson"><p id="cap"></p>
+      <div class="ctrl"><button class="btn icon" id="prev">${ico('prev')}</button><button class="btn main" id="play"></button><button class="btn icon" id="next">${ico('next')}</button>
+        <div class="tl"><div class="track"><div id="segs"></div><input id="bar" type="range" min="0" max="1000" value="0"></div><div id="chips"></div><span id="clock"></span></div>
+        <button class="btn" id="spd">1×</button><button class="btn icon" id="mute"></button></div></section>
     <section class="panel" id="p-lab" hidden><div class="lab" id="labC"></div><p id="labMsg"></p><div class="row"><button class="btn main" id="run"></button></div></section>
-    <section class="panel" id="p-practice" hidden><p id="msg" aria-live="polite"></p>
+    <section class="panel" id="p-practice" hidden><div class="note">${ico('bulb')}<p id="msg" aria-live="polite"></p></div>
       <form class="row" id="ansF" hidden><label for="ans" id="ansL"></label><input class="fld" id="ans" autocomplete="off"><button class="btn main" id="chk"></button><button class="btn" type="button" id="hint"></button></form>
-      <div class="row"><span class="lv" id="lv"><button></button><button></button><button></button></span><button class="btn" id="new"></button></div>
+      <div class="row"><button class="btn" id="new"></button></div>
       <form class="row" id="ownF"${cfg.practice && cfg.practice.parse ? '' : ' hidden'}><label for="own" id="ownL"></label><input class="fld" id="own" autocomplete="off"><button class="btn" id="ownB"></button></form><details id="old" hidden><summary></summary><div></div></details></section>`;
+  // Chapters as parts of the time bar, each as long as it takes to hear it
+  const mmss = x => `${Math.floor(x / 60)}:${('' + Math.floor(x % 60)).padStart(2, '0')}`;
+  let parts = [];
+  function buildParts() {
+    parts = t('chapters').map((name, i) => { const b = LES.filter(x => x.ch === i); return {name, from: at0(b[0]), len: at0(b.at(-1)) + len(b.at(-1)) - at0(b[0])}; });
+    $('segs').innerHTML = parts.map(p => `<i style="flex:${p.len}"><b></b></i>`).join('');
+    $('chips').innerHTML = parts.map(p => `<button style="flex:${p.len}">${p.name}</button>`).join('');
+  }
+  function showTime() {
+    parts.forEach((p, i) => { $('segs').children[i].firstChild.style.width = clamp((time - p.from) / p.len) * 100 + '%'; });
+    const c = `${mmss(time)} / ${mmss(total())}`; if ($('clock').textContent !== c) $('clock').textContent = c;
+  }
   function ui() {
     const k = playing ? 'pause' : time >= total() - .1 ? 'again' : 'play';
-    $('play').innerHTML = ico(playing ? 'pause' : 'play') + t(k);
-    $('mute').innerHTML = ico(muted ? 'mut' : 'snd') + t(muted ? 'mut' : 'snd');
+    $('play').innerHTML = ico(k); $('play').setAttribute('aria-label', t(k));
+    $('mute').innerHTML = ico(muted ? 'mut' : 'snd'); $('mute').setAttribute('aria-label', t(muted ? 'mut' : 'snd'));
     const c = LES[beatAt(time)].ch;
-    document.querySelectorAll('#chips button').forEach((b, i) => {
-      const on = i === c;
-      if ((b.getAttribute('aria-current') === 'true') === on) return;
-      b.setAttribute('aria-current', on);
-      if (on) { const p = $('chips'); p.scrollTo({left: b.offsetLeft - p.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth'}); }
-    });
+    document.querySelectorAll('#chips button').forEach((b, i) => b.setAttribute('aria-current', i === c));
   }
   function setTab(k) {
     tab = k; if (k !== 'lesson') { setPlay(false); seg = null; }
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === k));
     for (const p of ['lesson', 'lab', 'practice']) $('p-' + p).hidden = p !== k;
+    $('app').dataset.tab = k; $('levels').hidden = k !== 'practice';
     $('go').hidden = k !== 'lesson' || started; labP = 0; boardKey = '';
   }
   function setLang(l) {
@@ -252,12 +266,13 @@ const Aha = (() => {
     document.documentElement.lang = l; document.title = t('title') + ' · Aha Lab';
     $('title').textContent = t('title'); $('lang').textContent = t('other'); $('home').setAttribute('aria-label', t('home'));
     document.querySelectorAll('#tabs button').forEach(b => { b.textContent = UI[l][b.dataset.tab]; });
-    $('go').querySelector('em').textContent = t('start');
+    $('go').querySelector('b').textContent = t('start');
     for (const [id, k] of [['prev','back'],['next','next'],['bar','time']]) $(id).setAttribute('aria-label', t(k));
-    for (const [id, k] of [['run','run'],['ansL','ansL'],['chk','check'],['hint','hint'],['new','fresh'],['ownL','ownL'],['ownB','open']]) $(id).textContent = t(k);
+    for (const [id, k] of [['run','run'],['ansL','ansL'],['chk','check'],['ownL','ownL'],['ownB','open']]) $(id).textContent = t(k);
+    $('hint').innerHTML = ico('bulb') + t('hint'); $('new').innerHTML = t('fresh') + ico('fresh');
     document.querySelectorAll('#lv button').forEach((b, j) => { b.textContent = t('levels')[j]; });
     $('old').querySelector('summary').textContent = t('before');
-    $('chips').innerHTML = t('chapters').map(c => `<button>${c}</button>`).join('');
+    buildParts();
     loadAudio(); if (cfg.lab) labBuild(); if (cfg.practice) pracUi(pr.ok ? praise() : ''); boardKey = ''; ui();
   }
   function wire() {
@@ -298,7 +313,7 @@ const Aha = (() => {
     if (cfg.lab) lab = {...cfg.lab.state};
     if (cfg.practice) { $('own').placeholder = cfg.practice.placeholder || ''; newTask(); }
     setLang(lang); setTab('lesson'); AhaLog.begin(cfg.id); replay();
-    const ro = new ResizeObserver(() => { AhaStage.resize(); fit(); }); ro.observe($('stage'));
+    const ro = new ResizeObserver(() => { AhaStage.resize(); fit(); }); ro.observe($('pitch'));
     document.fonts?.ready.then(fit);
     let last = 0, broken = '';
     requestAnimationFrame(function loop(now) {
