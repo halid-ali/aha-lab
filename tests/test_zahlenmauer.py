@@ -118,7 +118,7 @@ def task_of(page, level, form):
 @pytest.mark.parametrize('level', [0, 1, 2])
 def test_generated_tasks(open_page, level):
     page = practice(open_page)
-    forms, bad, triangles, asked, blocks = [], set(), set(), set(), 0
+    forms, triangles, asked, blocks = [], set(), set(), 0
     for _ in range(300):
         task = page.evaluate(f'Aha.test.task({level})')
         answer, values = solve(task)
@@ -126,8 +126,6 @@ def test_generated_tasks(open_page, level):
         assert all(v < 4000 for v in values.values() if v is not None), task
         forms.append(task['form'])
         blocks += bool(task.get('block'))
-        if level == 0 and task['form'] == 'fix':
-            bad.add(task['bad'])
         if level == 0 and task['form'] == 'start':
             tri = [['2,0', '1,0', '1,1'], ['1,0', '0,0', '0,1'], ['1,1', '0,1', '0,2']]
             counts = [sum(k in task['known'] for k in t) for t in tri]
@@ -144,7 +142,10 @@ def test_generated_tasks(open_page, level):
     assert max(forms.count(f) for f in FORMS[level]) - min(forms.count(f) for f in FORMS[level]) <= 2
     assert blocks, 'no task in the block world'
     if level == 0:
-        assert len(bad) == 6 and triangles == {0, 1, 2}
+        assert triangles == {0, 1, 2}
+        # Only every sixth task has a wrong stone. 300 tasks missed one of the six stones now and then, 6000 practically never do
+        bad = page.evaluate("[...new Set(Array.from({length: 6000}, () => Aha.test.task(0)).filter(k => k.form === 'fix').map(k => k.bad))]")
+        assert len(bad) == 6, bad
     if level == 1:
         assert {('row', '1,0'), ('row', '1,1')} <= asked
 
