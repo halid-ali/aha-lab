@@ -36,8 +36,8 @@ h2{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:600;margin:
 .counts{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.counts b{font-size:18px;font-weight:700;margin-right:7px}
 
 /* Questions: one line each, the pressed one opens below itself */
-.line{display:grid;gap:4px 14px;align-items:center;grid-template-columns:18px minmax(0,1fr) auto 20px;grid-template-areas:"n q q x" ". v t x"}
-.line>:nth-child(1){grid-area:n;align-self:start;color:var(--mute)}.line>:nth-child(2){grid-area:q}.line>:nth-child(3){grid-area:v}.line>:nth-child(4){grid-area:m;display:none}.line>:nth-child(5){grid-area:t;color:var(--mute);font-size:14px;white-space:nowrap}.line>.ico{grid-area:x;color:var(--mute);transition:transform .2s}
+.line{display:grid;gap:4px 8px;align-items:center;grid-template-columns:18px auto minmax(0,1fr) auto 20px;grid-template-areas:"n q q q x" ". l v t x"}
+.line>:nth-child(1){grid-area:n;align-self:start;color:var(--mute)}.line>:nth-child(2){grid-area:q}.line>:nth-child(3){grid-area:l;color:var(--mute);white-space:nowrap}.line>:nth-child(4){grid-area:v}.line>:nth-child(n+3){font-size:14px}.line>:nth-child(3)::after{content:" ·"}.line>:nth-child(5){grid-area:m;display:none}.line>:nth-child(6){grid-area:t;color:var(--mute);white-space:nowrap}.line>.ico{grid-area:x;color:var(--mute);transition:transform .2s}
 .names{display:none;color:var(--mute);font-size:14px;padding:0 12px 8px}
 .item{border-top:1px solid var(--soft);border-radius:14px}
 .item>summary{cursor:pointer;list-style:none;padding:12px;min-height:52px;border-radius:14px;font-size:15px;line-height:1.35}.item>summary::-webkit-details-marker{display:none}
@@ -47,8 +47,8 @@ h2{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:600;margin:
 .v{display:inline-flex;align-items:center;gap:7px;font-weight:600}.v .ico,.marks .ico{width:17px;height:17px}
 .marks{display:flex;align-items:center;gap:3px;color:var(--mute)}.marks .ico.ok{color:var(--res)}
 .more{display:grid;gap:14px;padding:6px 12px 18px}
-@media(min-width:1120px){
-  .line{grid-template-columns:18px minmax(0,1fr) 170px 132px 84px 20px;grid-template-areas:"n q v m t x"}.line>:nth-child(4){display:flex}.line>:nth-child(5){font-size:15px}
+@media(min-width:1200px){
+  .line{column-gap:14px;grid-template-columns:18px minmax(0,1fr) 72px 170px 126px 84px 20px;grid-template-areas:"n q l v m t x"}.line>:nth-child(3)::after{content:none}.line>:nth-child(5){display:flex}.item .line>:nth-child(n){font-size:15px}
   .names{display:grid}.more{padding:6px 44px 22px 44px}
 }
 #legend summary{cursor:pointer;min-height:44px;padding:10px 0}
@@ -76,7 +76,7 @@ dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-
       none: 'Henüz kayıt yok. Bir derste alıştırma çözülünce burada görünür.', full: 'Kayıt yeri dolmak üzere. Eski oturumları silin, yoksa yeni sorular kaydedilemez.',
       legend: 'Etiketler ne anlama geliyor?', v: {first: 'İlk seferde doğru', hint: 'İpucuyla doğru', fixed: 'Düşünüp düzeltti', guess: 'Deneme-yanılma', stuck: 'Takıldı', left: 'Bıraktı'},
       d: {first: 'Hiç yanlış yapmadı.', hint: 'Yanlış yapmadı ama ipucuna baktı.', fixed: 'Bir iki yanlıştan sonra doğruyu buldu.', guess: 'Yanlıştan hemen sonra başka cevap verdi veya düğmeler beklerken bastı. Sürelere dayanan bir tahmindir.', stuck: 'Çok yanlış yaptı ya da çözüm gösterildi.', left: 'Çözmeden başka soruya geçti veya çıktı.'},
-      names: ['', 'Soru', 'Sonuç', 'Cevaplar', 'Süre', ''], sessions: 'Oturumlar', swap: 'Değiştir', all: 'Hepsi', hard: 'Zorlandıkları', noHard: 'Bu oturumda zorlandığı soru yok.', tries: n => `${n} cevap`, quiz: 'ders içinde', levels: ['Kolay', 'Orta', 'Zor'], own: 'kendi sorusu', back: 'tekrar gelen tip',
+      names: ['', 'Soru', 'Seviye', 'Sonuç', 'Cevaplar', 'Süre', ''], sessions: 'Oturumlar', swap: 'Değiştir', all: 'Hepsi', hard: 'Zorlandıkları', noHard: 'Bu oturumda zorlandığı soru yok.', tries: n => `${n} cevap`, quiz: 'Ders içi', mine: 'Kendi', levels: ['Kolay', 'Orta', 'Zor'], own: 'kendi sorusu', back: 'tekrar gelen tip',
       min: s => s < 60 ? `${s} sn` : `${Math.floor(s / 60)} dk ${s % 60} sn`, away: s => `${s} ara`, count: n => `${n} soru`, done: 'dersi bitirdi',
       rate: (a, b) => `Bu soru tipi, bütün oturumlarda: ${b} sorudan ${a} tanesi ilk seferde doğru.`, together: 'Birlikte çöz', inLesson: 'Derste aç', del: 'Oturumu sil', sure: 'Bu oturum kalıcı olarak silinecek. Emin misiniz?', locale: 'tr-TR'},
     de: {title: 'Für Eltern', other: 'Türkçe', home: 'Alle Lektionen',
@@ -87,7 +87,7 @@ dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-
       none: 'Noch nichts aufgezeichnet. Sobald in einer Lektion geübt wird, steht es hier.', full: 'Der Speicher ist fast voll. Löschen Sie alte Sitzungen, sonst wird nichts Neues gespeichert.',
       legend: 'Was bedeuten die Wörter?', v: {first: 'Gleich richtig', hint: 'Richtig mit Tipp', fixed: 'Überlegt und verbessert', guess: 'Durchprobiert', stuck: 'Hing fest', left: 'Abgebrochen'},
       d: {first: 'Kein Fehler.', hint: 'Kein Fehler, aber den Tipp geöffnet.', fixed: 'Nach ein, zwei Fehlern richtig.', guess: 'Direkt nach einem Fehler etwas anderes geantwortet oder beim Warten gedrückt. Aus den Zeiten geschätzt.', stuck: 'Viele Fehler, oder die Lösung wurde gezeigt.', left: 'Ohne Lösung zur nächsten Aufgabe gewechselt oder die Seite verlassen.'},
-      names: ['', 'Aufgabe', 'Ergebnis', 'Antworten', 'Zeit', ''], sessions: 'Sitzungen', swap: 'Wechseln', all: 'Alle', hard: 'Schwierige', noHard: 'In dieser Sitzung war keine Aufgabe schwierig.', tries: n => n === 1 ? '1 Antwort' : `${n} Antworten`, quiz: 'in der Lektion', levels: ['Leicht', 'Mittel', 'Schwer'], own: 'eigene Aufgabe', back: 'Art kam zurück',
+      names: ['', 'Aufgabe', 'Stufe', 'Ergebnis', 'Antworten', 'Zeit', ''], sessions: 'Sitzungen', swap: 'Wechseln', all: 'Alle', hard: 'Schwierige', noHard: 'In dieser Sitzung war keine Aufgabe schwierig.', tries: n => n === 1 ? '1 Antwort' : `${n} Antworten`, quiz: 'Lektion', mine: 'Eigene', levels: ['Leicht', 'Mittel', 'Schwer'], own: 'eigene Aufgabe', back: 'Art kam zurück',
       min: s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`, away: s => `${s} Pause`, count: n => n === 1 ? '1 Aufgabe' : `${n} Aufgaben`, done: 'Lektion beendet',
       rate: (a, b) => `Diese Art Aufgabe, in allen Sitzungen: ${a} von ${b} gleich richtig.`, together: 'Zusammen lösen', inLesson: 'In der Lektion öffnen', del: 'Sitzung löschen', sure: 'Diese Sitzung wird endgültig gelöscht. Sind Sie sicher?', locale: 'de-DE'}
   };
@@ -146,8 +146,8 @@ dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-
     // `name` makes the browser close the open question when another one is pressed
     const item = (s, x, n) => {
       const v = AhaLog.verdict(x), i = s.items.indexOf(x), sec = Math.round(x.sec), away = Math.round((x.end - x.open) / 1000 - x.sec), r = rate[kindOf(s, x)];
-      const notes = [x.kind === 'quiz' ? t.quiz : t.levels[x.level], `${clock(x.open)}–${clock(x.end)}`, away > 20 ? t.away(t.min(away)) : '', x.own ? t.own : '', x.back ? t.back : ''].filter(Boolean).join(' · ');
-      return `<details class="item" name="item" data-i="${i}"><summary class="line"><span>${n}</span><span class="q">${esc(x.q || '')}</span><span class="v ${v}">${ico(ICON[v])}${t.v[v]}</span>${marks(x)}<span>${t.min(sec)}</span>${ico('M6 9l6 6 6-6')}</summary>
+      const notes = [`${clock(x.open)}–${clock(x.end)}`, away > 20 ? t.away(t.min(away)) : '', x.own ? t.own : '', x.back ? t.back : ''].filter(Boolean).join(' · ');
+      return `<details class="item" name="item" data-i="${i}"><summary class="line"><span>${n}</span><span class="q">${esc(x.q || '')}</span><span>${x.kind === 'quiz' ? t.quiz : x.own ? t.mine : t.levels[x.level]}</span><span class="v ${v}">${ico(ICON[v])}${t.v[v]}</span>${marks(x)}<span>${t.min(sec)}</span>${ico('M6 9l6 6 6-6')}</summary>
         <div class="more">${AhaLog.tries(x, lang)}<p class="mute">${t.d[v]}${r && r[1] > 1 ? ' ' + t.rate(...r) : ''}</p><p class="mute">${notes}</p>
         <div><a class="btn main" target="_blank" href="lessons/${esc(s.lesson)}/index.html#replay=${esc(s.id)}.${i}">${x.kind === 'quiz' ? t.inLesson : t.together}</a></div></div></details>`;
     };

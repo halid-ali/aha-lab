@@ -244,12 +244,12 @@ def test_parent_page_shows_opens_and_deletes(open_page, width):
 
 
 def record(sid, start, *events):
-    items = [{'kind': 'task', 'task': {}, 'level': 0, 'form': 'a', 'q': f'Question {n + 1}', 'open': start, 'end': start + 60000, 'sec': 60,
+    items = [{'kind': 'task', 'task': {}, 'level': n % 3, 'form': 'a', 'q': f'Question {n + 1}', 'open': start, 'end': start + 60000, 'sec': 60,
               'ok': bool(ev) and ev[-1]['ok'], 'ev': ev} for n, ev in enumerate(events)]
     return {'id': sid, 'lesson': 'mathe/zahlenmauer', 'start': start, 'end': start + 60000 * len(items), 'items': items}
 
 
-@pytest.mark.parametrize('width', [360, 900, 1120, 1280])
+@pytest.mark.parametrize('width', [360, 900, 1200, 1280])
 def test_parent_page_opens_one_question_and_filters(open_page, width):
     page = open_page('parent.html', width)
     right, fixed = [pick(20, '7', True, 'type')], [pick(20, '6', k='type'), pick(50, '7', True, 'type')]
@@ -258,6 +258,11 @@ def test_parent_page_opens_one_question_and_filters(open_page, width):
     unlock(page)
     page.wait_for_selector('.item')
     assert page.locator('.item').count() == 3 and page.locator('.item[open]').count() == 0
+    levels = '.item > summary > :nth-child(3)'
+    assert page.locator(levels).all_inner_texts() == ['Kolay', 'Orta', 'Zor']
+    page.click('#lang')
+    assert page.locator(levels).all_inner_texts() == ['Leicht', 'Mittel', 'Schwer']
+    page.click('#lang')
     for n in (0, 2):
         page.click(f'.item >> nth={n} >> summary')
         assert page.eval_on_selector_all('.item', 'l => l.map(e => e.open)') == [i == n for i in range(3)], 'only one question is open'
