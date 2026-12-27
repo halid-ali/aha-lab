@@ -39,7 +39,7 @@ cp -r tools/template lessons/<subject>/<lesson>      # lower case, German, no um
    Practice needs at least four question forms per level, not only new numbers: otherwise a child learns the order of the signs by heart. Give every task a `form`, and let each form come once before one is repeated (`deal` in `lessons/mathe/hoehenunterschied/lesson.js`). Good forms: ask backwards, say it with the opposite word, add a number that is not needed, show a wrong solution, leave out the start value, change the setting.
    Write `make(level, again)` and use `again || deal(level)`: the player asks for a form again when a child guessed or needed the solution. The `wrong` text of a step stays on screen for some seconds while the buttons rest, so it must explain, not only say "wrong".
    A task must be plain data (numbers, texts, lists; no functions, all random choices stored in it): the parent page saves it as JSON and opens the same task again. The first line of the board is saved as the question; if that is not enough, add `text: task => ...` to `practice`. Give each step a question `q` if the board shows one.
-3. `thumb.svg`: the key picture, 320x180, same colours, no text elements.
+3. `thumb.svg`: the key picture, 320x180, same colours as hex values, no text elements (outline the letters).
 4. An entry in `lessons/catalog.js`.
 
 What a lesson can use:
@@ -49,8 +49,8 @@ What a lesson can use:
 
 ## 4. Look of the pictures
 
-- One flat background. No scenery, gradients, shadows or decoration.
-- Fixed things are thin (2 px), moving things are thick (8 px).
+- One flat background. Take every colour from `colors` (defined once in `engine/engine.css`), never a hex value in a lesson. No scenery, gradients, shadows or decoration.
+- Fixed things are thin (2 px), moving things are thick (6 px). Shapes such as stones are filled with `colors.soft`, without an outline.
 - Colour only where it carries meaning, the same meaning in the whole lesson.
 - A movement starts with the word that names it: use `cue`, not a guessed fraction.
 - Highlight by dimming the rest (`.dim`), not by boxes.

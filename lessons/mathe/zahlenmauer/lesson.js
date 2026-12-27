@@ -124,17 +124,17 @@ const texts = {
 
 // ---------- Drawing ----------
 /* A label is a string or a list of [text, colour] parts. Colours: 'c1' orange, 'c2' blue, 'res' green, '' ink. */
-const MUTE = '#a9b8cc';
+const MUTE = AhaStage.colors.mute;
 const palette = C => ({c1: C.c1, c2: C.c2, res: C.res, mute: MUTE, '': C.ink});
 const n1 = v => v.toFixed(1);
 const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const group = (o, s) => o <= .01 ? '' : o >= 1 ? s : `<g opacity="${o.toFixed(2)}">${s}</g>`;
 
-// One stone: [x, y, width, height]; fill 0..1 turns the outline into a filled part
+// One stone: [x, y, width, height]; fill 0..1 turns the quiet stone into a coloured part
 function box(g, r, {label = '', c = '', fill = 0, o = 1, size = 18, sw = 2} = {}) {
   const {colors, text} = g, col = palette(colors), [x, y, w, h] = r, flat = fill > .5;
-  const rect = (more) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="2" ${more}/>`;
-  let s = rect(`fill="${colors.bg}" stroke="${col[c]}" stroke-width="${sw}"`);
+  const rect = (more) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="${n1(Math.min(8, w / 4))}" ${more}/>`;
+  let s = rect(`fill="${colors.soft}" stroke="${c ? col[c] : 'none'}" stroke-width="${sw}"`);
   if (fill) s += rect(`fill="${col[c]}" fill-opacity="${fill.toFixed(2)}" stroke="none"`);
   const words = typeof label === 'string' ? label : label.map(([v, k]) => flat || !k ? v : `<tspan fill="${col[k]}">${v}</tspan>`).join('');
   if (words) s += text(x + w / 2, y + h / 2 + size * .36, words, {size, color: flat ? colors.bg : col[c]});
@@ -188,7 +188,7 @@ function wall(S) {
       const k = PARTS.includes(id) ? m2 : m;
       s += box(g, r[id], {label: S.label[id === 'x2' ? 'x1' : id] || '', c: (S.c || {})[id === 'x2' ? 'x1' : id] || '', fill: PARTS.includes(id) ? k : 0, o: (S.o || {})[id] ?? 1, size: k > .5 ? 17 : 18});
     });
-    (S.ring || []).forEach(id => { const [x, y, w, h] = r[id]; s += `<rect x="${n1(x - 4)}" y="${n1(y - 4)}" width="${n1(w + 8)}" height="${n1(h + 8)}" rx="4" fill="none" stroke="${g.colors.ink}" stroke-width="5"/>`; });
+    (S.ring || []).forEach(id => { const [x, y, w, h] = r[id]; s += `<rect x="${n1(x - 4)}" y="${n1(y - 4)}" width="${n1(w + 8)}" height="${n1(h + 8)}" rx="11" fill="none" stroke="${g.colors.ink}" stroke-width="4"/>`; });
     (S.arrows || []).forEach(([from, to, c, k]) => { s += link(g, r[from], r[to], c, k); });
     (S.under || []).forEach(([id, words, c, o = 1]) => { s += group(o, g.text(r[id][0] + r[id][2] / 2, r[id][1] + r[id][3] + 23, words, {size: 19, color: col[c]})); });
     (S.br || []).forEach(({from, to, s: words, c = '', o = 1, below = false}) => {

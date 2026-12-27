@@ -125,6 +125,36 @@ def test_practice_has_different_question_forms(open_page, lesson):
         assert None not in forms and len(forms) >= 4, f'level {level + 1}: {forms}'
 
 
+@each
+@pytest.mark.parametrize('width', [360, 1280])
+def test_time_bar_follows_the_lesson(open_page, lesson, width):
+    page = open_page(f'lessons/{lesson}/index.html', width)
+    ready(page)
+    for _ in ('tr', 'de'):
+        beats = page.evaluate(f'{T}.beats()')
+        total = beats[-1][1] + beats[-1][2]
+        for part in (.3, .9):
+            page.evaluate(f'{T}.seek({total * part})')
+            page.wait_for_timeout(60)
+            done = page.eval_on_selector_all('#segs i', 'l => l.reduce((n, e) => n + e.firstChild.offsetWidth, 0) / l.reduce((n, e) => n + e.offsetWidth, 0)')
+            assert abs(done - part) < .03
+        assert page.locator('#chips button[aria-current=true]').count() == 1
+        page.click('#lang')
+        ready(page)
+
+
+def test_portal_offers_the_next_lesson(open_page):
+    page = open_page('index.html')
+    assert page.get_attribute('a.next', 'href') == page.get_attribute('.list a >> nth=0', 'href')
+    page.evaluate("l => localStorage.setItem('aha:done:' + l, '1')", page.evaluate('CATALOG[0].topics[0].lessons[0].path'))
+    page.reload()
+    assert page.get_attribute('a.next', 'href') == page.get_attribute('.list a >> nth=1', 'href')
+    for lesson in LESSONS:
+        page.evaluate("l => localStorage.setItem('aha:done:' + l, '1')", lesson)
+    page.reload()
+    assert page.is_hidden('#next') and page.locator('.list .res').count() == len(LESSONS)
+
+
 def test_portal_lists_and_opens_lessons(open_page):
     for width in (360, 1280):
         page = open_page('index.html', width)

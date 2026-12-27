@@ -91,10 +91,13 @@ const AhaLog = (() => {
   }
 
   const TXT = {
-    tr: {hint: 'İpucuna baktı', shown: 'Doğrusu gösterildi', early: 'Beklerken bastı', after: s => `${s} sn sonra`, none: 'Hiç cevap vermedi'},
-    de: {hint: 'Hat den Tipp geöffnet', shown: 'Lösung wurde gezeigt', early: 'Hat beim Warten gedrückt', after: s => `nach ${s} s`, none: 'Keine Antwort'}
+    tr: {hint: 'İpucuna baktı', shown: 'Doğrusu gösterildi', early: 'Beklerken bastı', after: s => `${s} sn`, right: 'doğru', wrong: 'yanlış', none: 'Hiç cevap vermedi'},
+    de: {hint: 'Hat den Tipp geöffnet', shown: 'Lösung wurde gezeigt', early: 'Hat beim Warten gedrückt', after: s => `${s} s`, right: 'richtig', wrong: 'falsch', none: 'Keine Antwort'}
   };
   const esc = x => ('' + x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const MARK = {yes: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', no: '<path d="M7 7l10 10M17 7L7 17"/>'};
+  const mark = (ok, lang) => `<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="${TXT[lang][ok ? 'right' : 'wrong']}">${MARK[ok ? 'yes' : 'no']}</svg>`;
+  // From left to right, the line before an answer grows with the time it took
   function tries(item, lang) {
     const t = TXT[lang]; let before = 0, q = '';
     if (!item.ev.length) return `<p class="none">${t.none}</p>`;
@@ -102,9 +105,9 @@ const AhaLog = (() => {
       const head = e.q && e.q !== q ? `<li class="q">${esc(e.q)}</li>` : '', gap = Math.round(e.t - before);
       q = e.q || q; before = e.t;
       const answer = e.k === 'pick' || e.k === 'type';
-      return `${head}<li class="${answer ? e.ok ? 'yes' : 'wrong' : 'info'}"><b>${answer ? (e.ok ? '✓ ' : '✗ ') + esc(e.v) : t[e.k] + (e.v ? ': ' + esc(e.v) : '')}</b> <span>· ${t.after(gap)}</span></li>`;
+      return `${head}<li class="${answer ? e.ok ? 'yes' : 'wrong' : 'info'}"><span style="--w:${Math.min(110, 24 + gap * 3)}px">${t.after(gap)}</span><b>${answer ? mark(e.ok, lang) + esc(e.v) : t[e.k] + (e.v ? ': ' + esc(e.v) : '')}</b></li>`;
     }).join('')}</ol>`;
   }
-  return {begin, open, tick, event, finished, save, mute: () => { muted = true; }, list, load, remove, size, seen, verdict, tries, esc,
+  return {begin, open, tick, event, finished, save, mute: () => { muted = true; }, list, load, remove, size, seen, verdict, tries, mark, esc,
     isOn: () => get(ON) === '1', turn: v => safe(() => localStorage.setItem(ON, v ? '1' : '0'))};
 })();
